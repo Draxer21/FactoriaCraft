@@ -854,6 +854,41 @@ public final class TerrainSelfTest {
         return taken.getCount() + "/orbsXp=" + xp + "/left=" + ((StoredExperience) machine).storedExperience();
     }
 
+    /** Datapack forge materials: an untagged item added, a tag tuned, a material removed; auto colour from a texture. */
+    private static void logToolMaterials(ServerLevel level) {
+        StringBuilder out = new StringBuilder();
+        try {
+            java.util.List<com.google.gson.JsonObject> entries = new java.util.ArrayList<>();
+            for (String json : new String[] {
+                    "{\"item\": \"minecraft:prismarine_shard\", \"durability\": 777, \"tier\": 3, \"color\": \"#11AA33\", \"trait\": \"smelt\"}",
+                    "{\"tag\": \"#c:gems/quartz\", \"durability\": 600}",
+                    "{\"item\": \"minecraft:gold_ingot\", \"remove\": true}",
+                    "{\"item\": \"othermod:ruby\", \"durability\": 5}"}) {
+                entries.add(com.google.gson.JsonParser.parseString(json).getAsJsonObject());
+            }
+            ToolMaterials.apply(entries);
+            ToolForge.Stats shard = ToolForge.statsFor(new ItemStack(Items.PRISMARINE_SHARD));
+            ToolForge.Stats quartz = ToolForge.statsFor(new ItemStack(Items.QUARTZ));
+            ToolForge.Stats gold = ToolForge.statsFor(new ItemStack(Items.GOLD_INGOT));
+            ToolForge.Stats iron = ToolForge.statsFor(new ItemStack(Items.IRON_INGOT));
+            out.append("loaded=").append(ToolMaterials.loaded)
+                    .append(" shard=").append(shard == null ? "null" : shard.durability() + "/t" + shard.tier() + "/" + Integer.toHexString(shard.color()) + "/" + shard.trait())
+                    .append(" quartz=").append(quartz == null ? "null" : quartz.durability() + "/t" + quartz.tier() + "/auto=" + (quartz.color() == ToolForge.AUTO_COLOR))
+                    .append(" gold=").append(gold == null ? "removed" : "kept")
+                    .append(" iron=").append(iron == null ? "null" : iron.durability());
+            ItemStack hammer = ToolForge.forge(ToolForge.Kind.HAMMER, new ItemStack(Items.QUARTZ), quartz, level.registryAccess());
+            out.append(" quartzHammerTint=").append(hammer.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA) ? "fixed" : "auto");
+            int[] ruby = new int[16];
+            for (int i = 0; i < 16; i++) ruby[i] = i < 12 ? 0xFFC0103A : 0x00000000;
+            out.append(" rubyTexture=").append(Integer.toHexString(ToolForge.textureColour(ruby, 4, 4)));
+        } catch (RuntimeException e) {
+            out.append(" error=").append(e);
+        } finally {
+            ToolMaterials.load(level.getServer().getResourceManager());
+        }
+        com.mojang.logging.LogUtils.getLogger().info("TOOLMATTEST {}", out);
+    }
+
     private static void logBonded() {
         java.util.function.Function<String, net.minecraft.tags.TagKey<net.minecraft.world.item.Item>> tag = path ->
                 net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
@@ -1013,6 +1048,7 @@ public final class TerrainSelfTest {
             logAdvancements(level);
             logDiagnostics(level, base);
             logFurnaces(level, base);
+            logToolMaterials(level);
             int turbineRate = level.getBlockEntity(base.offset(240, 0, 0)) instanceof Energy.Source t ? t.rate() : -1;
             int photonRate = level.getBlockEntity(base.offset(250, 0, 0)) instanceof Energy.Source t ? t.rate() : -1;
             com.mojang.logging.LogUtils.getLogger().info(
