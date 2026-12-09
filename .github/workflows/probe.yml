@@ -7,20 +7,29 @@ jobs:
     if: github.ref == 'refs/heads/probe'
     runs-on: ubuntu-latest
     steps:
-      - name: pack formats
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: javap
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          chmod +x gradlew
+          ./gradlew compileJava -q > /dev/null 2>&1 || true
           {
           echo '```'
-          curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json > m.json
-          for v in 26.1 26.1.1 26.1.2 26.2 26.3; do
-            u=$(jq -r --arg v "$v" '.versions[]|select(.id==$v)|.url' m.json)
-            [ -z "$u" ] && { echo "$v none"; continue; }
-            curl -s "$u" > v.json
-            c=$(jq -r .downloads.client.url v.json); curl -s "$c" -o c.jar
-            echo "$v: $(unzip -p c.jar version.json | jq -c .pack_version)"
+          jars=$(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -iE "minecraft|neoforge" | grep -v sources)
+          for c in net.minecraft.client.color.item.ItemTintSource net.minecraft.client.color.item.ItemTintSources net.minecraft.client.color.item.CustomModelDataSource "net.neoforged.neoforge.client.event.RegisterColorHandlersEvent\$ItemTintSources" net.minecraft.client.renderer.texture.SpriteContents com.mojang.blaze3d.platform.NativeImage; do
+            for j in $jars; do
+              p=$(echo "$c" | tr . /).class
+              if unzip -l "$j" 2>/dev/null | grep -q " $p$"; then echo "== $c ($j)"; javap -cp "$j" "$c" 2>&1 | head -40; break; fi
+            done
           done
           echo '```'
           } > r.md
-          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@r.md
+          head -c 60000 r.md > r2.md
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@r2.md
