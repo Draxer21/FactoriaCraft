@@ -43,7 +43,9 @@ import org.jspecify.annotations.Nullable;
  * speed, mining level, damage and colour come from the material:
  * - known materials (vanilla, FactoryCraft) have hand-tuned stats;
  * - another mod's material borrows the stats of that mod's own pickaxe for it;
- * - anything else tagged as an ingot or gem gets iron-like stats.
+ * - anything else tagged as an ingot or gem gets iron-like stats;
+ * - datapacks can tune or add any material (see {@link ToolMaterials}).
+ * A material without a colour of its own is tinted from its texture.
  * Some materials add a trait: igneous crystal smelts what it mines; voidnite
  * hardly ever wears out; netherite, cobalt, igneous and voidnite survive fire.
  */
@@ -74,6 +76,11 @@ public final class ToolForge {
             return name().toLowerCase(java.util.Locale.ROOT);
         }
     }
+
+    /** Colour value meaning "take it from the material's texture" (worked out on the client). */
+    public static final int AUTO_COLOR = -1;
+    /** Stats of a plain ingot or gem the forge knows nothing about: iron-like. */
+    static final Stats DEFAULT = new Stats(250, 6.0F, 2.0F, 14, 2, AUTO_COLOR, false, "");
 
     private static final Map<String, Stats> KNOWN = new HashMap<>();
 
@@ -108,20 +115,35 @@ public final class ToolForge {
     /** Stats a tool made of {@code material} would have, or null if it isn't a usable material. */
     public static @Nullable Stats statsFor(ItemStack material) {
         if (material.isEmpty()) return null;
-        return CACHE.computeIfAbsent(material.getItem(), ToolForge::compute).orElse(null);
+        synchronized (CACHE) {
+            return CACHE.computeIfAbsent(material.getItem(), ToolForge::compute).orElse(null);
+        }
+    }
+
+    static void clearCache() {
+        synchronized (CACHE) {
+            CACHE.clear();
+        }
     }
 
     private static Optional<Stats> compute(Item item) {
+        Stats base = builtIn(item);
+        ToolMaterials.Entry entry = ToolMaterials.find(item);
+        if (entry == null) return Optional.ofNullable(base);
+        if (entry.remove()) return Optional.empty();
+        return Optional.of(ToolMaterials.merge(base, entry));
+    }
+
+    /** Stats without datapacks: hand-tuned, borrowed from the material's own pickaxe, or iron-like for any ingot or gem. */
+    private static @Nullable Stats builtIn(Item item) {
         String id = BuiltInRegistries.ITEM.getKey(item).toString();
         Stats known = KNOWN.get(id);
-        if (known != null) return Optional.of(known);
+        if (known != null) return known;
         Stats borrowed = fromModPickaxe(item);
-        if (borrowed != null) return Optional.of(borrowed);
+        if (borrowed != null) return borrowed;
         ItemStack stack = new ItemStack(item);
-        if (stack.is(tag("ingots")) || stack.is(tag("gems"))) {
-            return Optional.of(new Stats(250, 6.0F, 2.0F, 14, 2, 0xFFFFFF, false, ""));
-        }
-        return Optional.empty();
+        if (stack.is(tag("ingots")) || stack.is(tag("gems"))) return DEFAULT;
+        return null;
     }
 
     private static TagKey<Item> tag(String path) {
@@ -150,7 +172,7 @@ public final class ToolForge {
             }
             if (!pickaxe) continue;
             Integer durability = components.get(DataComponents.MAX_DAMAGE);
-            return new Stats(durability == null ? 500 : durability, speed, 2.5F, 14, tier, 0xFFFFFF, false, "");
+            return new Stats(durability == null ? 500 : durability, speed, 2.5F, 14, tier, AUTO_COLOR, false, "");
         }
         return null;
     }
@@ -172,6 +194,27 @@ public final class ToolForge {
             case 3 -> BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
             default -> BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
         };
+    }
+
+    /** Main colour of an item texture for tinting a forged head (the client uses it on the material texture). {@code pixels} are ARGB; only the first frame ({@code w} x {@code h}) is used. */
+    public static int textureColour(int[] pixels, int w, int h) {
+        double r = 0, g = 0, b = 0, weight = 0;
+        for (int i = 0; i < w * h && i < pixels.length; i++) {
+            int p = pixels[i];
+            if ((p >>> 24) < 128) continue;
+            int pr = (p >> 16) & 0xFF, pg = (p >> 8) & 0xFF, pb = p & 0xFF;
+            int max = Math.max(pr, Math.max(pg, pb)), min = Math.min(pr, Math.min(pg, pb));
+            double saturation = max == 0 ? 0 : (max - min) / (double) max;
+            double wgt = 0.15 + saturation * (max / 255.0);
+            r += pr * wgt; g += pg * wgt; b += pb * wgt; weight += wgt;
+        }
+        if (weight == 0) return 0xFFFFFFFF;
+        r /= weight; g /= weight; b /= weight;
+        double top = Math.max(r, Math.max(g, b));
+        if (top < 1) return 0xFFFFFFFF;
+        double scale = 235.0 / top;  // the tint multiplies a light grey head, so lift it to full brightness
+        int cr = (int) Math.min(255, r * scale), cg = (int) Math.min(255, g * scale), cb = (int) Math.min(255, b * scale);
+        return 0xFF000000 | (cr << 16) | (cg << 8) | cb;
     }
 
     // ---------------------------------------------------------------- forging
@@ -213,7 +256,10 @@ public final class ToolForge {
         tool.set(DataComponents.REPAIRABLE, new Repairable(HolderSet.direct(material.getItem().builtInRegistryHolder())));
         if (stats.fireproof()) tool.set(DataComponents.DAMAGE_RESISTANT, new DamageResistant(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.IS_FIRE)));
         tool.set(DataComponents.ITEM_NAME, Component.translatable("item.factorycraft.forged." + kind.id(), materialName(material)));
-        tool.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(stats.color())));
+        // No colour: the client takes it from the material's texture (see ForgedTint).
+        if (stats.color() != AUTO_COLOR) {
+            tool.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(stats.color())));
+        }
         String materialId = BuiltInRegistries.ITEM.getKey(material.getItem()).toString();
         CustomData.update(DataComponents.CUSTOM_DATA, tool, tag -> {
             tag.putString("Material", materialId);

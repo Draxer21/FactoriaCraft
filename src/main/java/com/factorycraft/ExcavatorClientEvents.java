@@ -137,6 +137,12 @@ public final class ExcavatorClientEvents {
     }
 
     /** Storage blocks use the vanilla iron block texture, tinted per material. */
+    /** Forged tool heads tinted by their material (see ForgedTint). */
+    @SubscribeEvent
+    public static void itemTints(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, "forged_material"), ForgedTint.CODEC);
+    }
+
     @SubscribeEvent
     public static void blockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) {
         tint(event, 0x7CFF4A, Nuclear.URANIUM_BLOCK.value());
