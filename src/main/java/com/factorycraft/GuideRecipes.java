@@ -54,6 +54,8 @@ final class GuideRecipes {
             Map.entry("upgrades", new String[] {"wrench", "upgrade_turbo", "upgrade_efficient_engine", "upgrade_hybrid_engine",
                     "upgrade_solar_panel", "upgrade_big_tank", "upgrade_wide_drill", "upgrade_fortune", "upgrade_ore_filter",
                     "upgrade_magnet", "trade:mechanic/5/turbo_ii", "trade:mechanic/5/fortune_ii", "trade:mechanic/5/fusion_engine"}),
+            Map.entry("stonework", new String[] {"raw_porcelain", "porcelain_insulator", "cable_with_insulators",
+                    "reinforced_concrete_from_aggregate", "terrazzo", "factory_tiles"}),
             Map.entry("excavator", new String[] {"excavator"}),
             Map.entry("tunneler", new String[] {"tunneler", "cargo_wagon"}),
             Map.entry("dump_truck", new String[] {"dump_truck"}),
