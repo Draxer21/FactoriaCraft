@@ -889,6 +889,37 @@ public final class TerrainSelfTest {
         com.mojang.logging.LogUtils.getLogger().info("TOOLMATTEST {}", out);
     }
 
+    /** Granite, diorite and andesite: crusher, washer, mixer aggregate, porcelain smelting, the new recipes. */
+    private static void logStonework(ServerLevel level) {
+        StringBuilder out = new StringBuilder();
+        try {
+            for (net.minecraft.world.item.Item stone : new net.minecraft.world.item.Item[] {Items.GRANITE, Items.DIORITE, Items.ANDESITE}) {
+                ItemStack in = new ItemStack(stone);
+                String result = "none";
+                for (CrusherRecipes.Entry e : CrusherRecipes.ENTRIES) {
+                    if (e.input().test(in)) { result = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.output().get()).getPath(); break; }
+                }
+                out.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stone).getPath()).append("->").append(result).append(' ');
+            }
+            var granite = OreWasherBlockEntity.TABLE.get(Stonework.CRUSHED_GRANITE.value());
+            out.append("washGranite=").append(granite == null ? 0 : granite.size());
+            out.append(" mixerAggregate=").append(new ItemStack(Stonework.CRUSHED_DIORITE.value()).is(MixerBlockEntity.AGGREGATE));
+            var input = new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Stonework.RAW_PORCELAIN.value()));
+            out.append(" porcelain=").append(level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level)
+                    .map(r -> r.value().assemble(input).getItem() == Stonework.PORCELAIN_INSULATOR.value()).orElse(false));
+            int recipes = 0;
+            for (String id : new String[] {"terrazzo", "factory_tiles", "raw_porcelain", "cable_with_insulators", "reinforced_concrete_from_aggregate"}) {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, id));
+                if (level.getServer().getRecipeManager().byKey(key).isPresent()) recipes++;
+            }
+            out.append(" recipes=").append(recipes).append("/5");
+        } catch (RuntimeException e) {
+            out.append(" error=").append(e);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("STONETEST {}", out);
+    }
+
     private static void logBonded() {
         java.util.function.Function<String, net.minecraft.tags.TagKey<net.minecraft.world.item.Item>> tag = path ->
                 net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
@@ -1049,6 +1080,7 @@ public final class TerrainSelfTest {
             logDiagnostics(level, base);
             logFurnaces(level, base);
             logToolMaterials(level);
+            logStonework(level);
             int turbineRate = level.getBlockEntity(base.offset(240, 0, 0)) instanceof Energy.Source t ? t.rate() : -1;
             int photonRate = level.getBlockEntity(base.offset(250, 0, 0)) instanceof Energy.Source t ? t.rate() : -1;
             com.mojang.logging.LogUtils.getLogger().info(

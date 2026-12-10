@@ -131,6 +131,8 @@
     "factorycraft:export_bus",
     "factorycraft:oil_shale",
     "factorycraft:chemical_bath",
-    "factorycraft:electric_furnace"
+    "factorycraft:electric_furnace",
+    "factorycraft:terrazzo",
+    "factorycraft:factory_tiles"
   ]
 }

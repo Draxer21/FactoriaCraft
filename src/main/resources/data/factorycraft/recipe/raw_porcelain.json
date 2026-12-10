@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "factorycraft:crushed_diorite",
+    "factorycraft:crushed_diorite",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "factorycraft:raw_porcelain",
+    "count": 2
+  }
+}

@@ -31,6 +31,12 @@ public final class OreWasherBlockEntity extends PoweredMachineBlockEntity {
                     new Find(() -> Items.WHEAT_SEEDS, 0.10F)),
             Items.MUD, List.of(new Find(() -> Items.CLAY_BALL, 0.40F)),
             Items.SOUL_SAND, List.of(new Find(() -> Items.QUARTZ, 0.20F), new Find(() -> Items.GOLD_NUGGET, 0.15F)),
+            // Real granite carries quartz, tin and traces of uranium and thorium; diorite, quartz and copper.
+            Stonework.CRUSHED_GRANITE.value(), List.of(new Find(() -> Items.QUARTZ, 0.20F),
+                    new Find(() -> Materials.TIN.dust().value(), 0.08F), new Find(() -> Nuclear.URANIUM_DUST.value(), 0.03F),
+                    new Find(() -> Nuclear.THORIUM_DUST.value(), 0.02F)),
+            Stonework.CRUSHED_DIORITE.value(), List.of(new Find(() -> Items.QUARTZ, 0.15F),
+                    new Find(() -> FactoryCraft.COPPER_DUST.value(), 0.06F), new Find(() -> Items.CLAY_BALL, 0.10F)),
             Items.COBBLED_DEEPSLATE, List.of(new Find(() -> Items.IRON_NUGGET, 0.15F), new Find(() -> Items.LAPIS_LAZULI, 0.05F)),
             Nuclear.DEPLETED_FUEL_ROD.value(), List.of(new Find(() -> Nuclear.NUCLEAR_WASTE.value(), 1.0F),
                     new Find(() -> Nuclear.PLUTONIUM_NUGGET.value(), 0.60F),

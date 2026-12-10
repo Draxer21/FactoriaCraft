@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "factorycraft:raw_porcelain",
+  "result": {
+    "id": "factorycraft:porcelain_insulator"
+  },
+  "experience": 0.2,
+  "cookingtime": 200
+}

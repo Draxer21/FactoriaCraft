@@ -9,7 +9,7 @@
   "key": {
     "S": "minecraft:smooth_stone",
     "B": "minecraft:iron_bars",
-    "G": "minecraft:gravel"
+    "G": "#factorycraft:aggregate"
   },
   "result": {
     "id": "factorycraft:reinforced_concrete",

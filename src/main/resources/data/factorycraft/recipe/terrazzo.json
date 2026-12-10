@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SDS",
+    "GSG",
+    "SDS"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "D": "factorycraft:crushed_diorite",
+    "G": "factorycraft:crushed_granite"
+  },
+  "result": {
+    "id": "factorycraft:terrazzo",
+    "count": 8
+  }
+}

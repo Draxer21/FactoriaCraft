@@ -137,6 +137,12 @@ final class FactoryCreativeTab {
                     output.accept(FactoryCraft.IRON_DUST.value());
                     output.accept(FactoryCraft.GOLD_DUST.value());
                     output.accept(FactoryCraft.COPPER_DUST.value());
+                    output.accept(Stonework.CRUSHED_GRANITE.value());
+                    output.accept(Stonework.CRUSHED_DIORITE.value());
+                    output.accept(Stonework.RAW_PORCELAIN.value());
+                    output.accept(Stonework.PORCELAIN_INSULATOR.value());
+                    output.accept(Stonework.TERRAZZO_ITEM.value());
+                    output.accept(Stonework.FACTORY_TILES_ITEM.value());
                 })
                 .build());
     }
