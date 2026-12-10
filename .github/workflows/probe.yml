@@ -47,7 +47,7 @@ jobs:
             fi
           done < probe/queries.txt
           C=$(grep "client.jar" jars.txt | head -1)
-          for f in $(unzip -Z1 "$C" | grep -E "loot_table/blocks/(iron_ore|gravel|oak_door)[.]json$|loot_table/chests/simple_dungeon[.]json$|villager_trade/.*armorer.*json$|trade_set/.*armorer.*json$" | head -9); do echo "-- $f"; unzip -p "$C" "$f" | head -c 1500; echo; done
+          for f in $(unzip -Z1 "$C" | grep -E "^data/minecraft/loot_table/blocks/(iron_ore|gravel|oak_door|coal_ore)[.]json$" | head -9); do echo "-- $f"; unzip -p "$C" "$f" | head -c 1500; echo; done
           echo '```'
           } > r.md
           head -c 64000 r.md > r2.md
