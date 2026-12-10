@@ -23,20 +23,10 @@ public final class ZoneProtection {
      * and vehicles, which break blocks without the normal break event. A machine with nobody driving (autopilot)
      * counts as nobody, so it stays out of every protected zone.
      */
-    public static boolean mayChange(Level level, net.minecraft.core.BlockPos pos, @org.jspecify.annotations.Nullable net.minecraft.world.entity.Entity actor) {
+    public static boolean mayChange(Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity actor) {
         Player player = actor instanceof Player p ? p
                 : actor != null && actor.getControllingPassenger() instanceof Player p ? p : null;
         return ZoneControllerBlockEntity.allowed(level, pos, player);
-    }
-
-    /** Last line: the block break itself (also catches blocks that break instantly). */
-    @SubscribeEvent
-    public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof Level level)) return;
-        if (!ZoneControllerBlockEntity.allowed(level, event.getPos(), event.getPlayer())) {
-            event.setCanceled(true);
-            deny(event.getPlayer());
-        }
     }
 
     /** Stops strangers from mining (works the same on every NeoForge version this mod supports). */
