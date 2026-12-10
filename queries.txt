@@ -1,13 +1,8 @@
-javap net.minecraft.world.item.component.CookingFuel
-javap net.minecraft.core.component.DataComponents FUEL
-find datamaps/builtin/NeoForgeDataMaps|FurnaceFuel
-javap net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps FUEL
-javap net.minecraft.world.level.block.state.BlockBehaviour$StateArgumentPredicate
-javap net.minecraft.client.renderer.SubmitNodeCollector
-javap net.minecraft.client.renderer.OrderedSubmitNodeCollector submitModel
-javap net.neoforged.fml.config.ModConfig$Type
-find ModConfig
-javap net.minecraft.world.item.ShovelItem
-find /ShovelItem|PathBlock|FlattenablesMap|Flattenable
-javap net.minecraft.world.item.component.Tool
-find component/(Axe|Shovel|Strip|Flatten|Till)
+javap net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity [Ff]uel|[Bb]urn
+javap net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt
+javap net.minecraft.world.item.Item$Properties [Ff]uel|component\(
+javap net.minecraft.world.item.ItemStack [Ff]uel|[Bb]urn
+javap net.neoforged.neoforge.common.extensions.IItemStackExtension [Ff]uel|[Bb]urn
+javap net.neoforged.neoforge.common.extensions.IItemExtension [Ff]uel|[Bb]urn
+find [Bb]urn[A-Z]|FuelValue|[Ff]uels$
+javap net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider
