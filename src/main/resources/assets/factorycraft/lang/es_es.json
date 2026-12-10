@@ -944,5 +944,7 @@
   "tooltip.factorycraft.info.crushed_diorite": "Lavador de minerales: cuarzo, cobre y arcilla. Con arcilla da porcelana. Sirve de árido para el hormigón y la mezcladora.",
   "tooltip.factorycraft.info.porcelain_insulator": "Da 16 cables en vez de 8 si reemplaza a la lana.",
   "guide.factorycraft.stonework.text": "El granito, la diorita y la andesita que sacas al minar tienen uso: se trituran y dan árido, trazas de minerales y porcelana.\n\n§4§lTriturar§r\nEn la trituradora:\n- Granito (o granito pulido) → granito triturado.\n- Diorita (o diorita pulida) → diorita triturada.\n- Andesita (o andesita pulida) → grava.\n\n§4§lLavar§r\nEn la lavadora de minerales:\n- Granito triturado: cuarzo y trazas de estaño, uranio y torio. El granito real contiene estos minerales, así que es una fuente lenta pero infinita de uranio.\n- Diorita triturada: cuarzo, polvo de cobre y arcilla.\n\n§4§lÁrido§r\nLa piedra triturada sirve en lugar de grava:\n- En la mezcladora, para el concreto.\n- En el hormigón armado. También hay una receta propia: 5 de piedra triturada y 4 barrotes de hierro dan 8 de hormigón armado.\n\n§4§lPorcelana§r\n1. 2 de diorita triturada + 1 bola de arcilla = 2 de porcelana cruda.\n2. Fúndela en un horno: sale un aislador de porcelana.\n3. Los aisladores reemplazan a la lana en la receta del cable y dan 16 cables en vez de 8.\n\n§4§lSuelos§r\n- Terrazo: piedra lisa con granito y diorita triturados.\n- Baldosas de fábrica: diorita pulida y andesita pulida en damero.",
-  "guide.factorycraft.stonework.title": "Granito, diorita y andesita"
+  "guide.factorycraft.stonework.title": "Granito, diorita y andesita",
+  "entity.factorycraft.excavator": "Excavadora industrial",
+  "entity.factorycraft.tunneler": "Tuneladora sumergible"
 }

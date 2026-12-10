@@ -944,5 +944,7 @@
   "tooltip.factorycraft.info.crushed_diorite": "Ore washer: quartz, copper and clay. With clay it makes porcelain. Aggregate for concrete and the mixer.",
   "tooltip.factorycraft.info.porcelain_insulator": "Makes 16 cables instead of 8 when it takes the place of wool.",
   "guide.factorycraft.stonework.text": "The granite, diorite and andesite you dig up have uses: crushed, they give aggregate, ore traces and porcelain.\n\n§4§lCrushing§r\nIn the crusher:\n- Granite (or polished granite) → crushed granite.\n- Diorite (or polished diorite) → crushed diorite.\n- Andesite (or polished andesite) → gravel.\n\n§4§lWashing§r\nIn the ore washer:\n- Crushed granite: quartz and traces of tin, uranium and thorium. Real granite holds these minerals, so it is a slow but endless source of uranium.\n- Crushed diorite: quartz, copper dust and clay.\n\n§4§lAggregate§r\nCrushed stone works instead of gravel:\n- In the mixer, for concrete.\n- In reinforced concrete. There is also a recipe of its own: 5 crushed stone and 4 iron bars make 8 reinforced concrete.\n\n§4§lPorcelain§r\n1. 2 crushed diorite + 1 clay ball = 2 raw porcelain.\n2. Smelt it in a furnace: you get a porcelain insulator.\n3. Insulators replace the wool in the cable recipe and make 16 cables instead of 8.\n\n§4§lFloors§r\n- Terrazzo: smooth stone with crushed granite and diorite.\n- Factory tiles: polished diorite and polished andesite in a checker pattern.",
-  "guide.factorycraft.stonework.title": "Granite, diorite and andesite"
+  "guide.factorycraft.stonework.title": "Granite, diorite and andesite",
+  "entity.factorycraft.excavator": "Industrial Excavator",
+  "entity.factorycraft.tunneler": "Submersible Tunnel Borer"
 }
