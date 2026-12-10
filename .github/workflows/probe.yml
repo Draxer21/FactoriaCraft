@@ -46,6 +46,10 @@ jobs:
               if [ -n "$filt" ]; then javap -cp "$j" "$cls" 2>&1 | grep -E "$filt" | head -40; else javap -cp "$j" "$cls" 2>&1 | head -80; fi
             fi
           done < probe/queries.txt
+          C=$(grep "client.jar" jars.txt | head -1)
+          echo "== vanilla worldgen dirs"; unzip -Z1 "$C" | grep "^data/minecraft/worldgen/" | cut -d/ -f4 | sort -u
+          echo "== ore_iron feature"; for f in $(unzip -Z1 "$C" | grep -E "worldgen/[a-z_]*/ore_iron(_upper)?\.json$" | head -3); do echo "-- $f"; unzip -p "$C" "$f" | head -c 900; echo; done
+          echo "== biome modifier dirs"; unzip -Z1 $(grep neoforge-26.3.0.119-universal jars.txt | head -1) | grep -i "biome_modifier\|data/neoforge/" | head -10
           echo '```'
           } > r.md
           head -c 64000 r.md > r2.md
