@@ -7,22 +7,18 @@
         {
           "type": "minecraft:item",
           "name": "factorycraft:armored_door",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "factorycraft:armored_door",
-              "properties": {
-                "half": "lower"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "factorycraft:armored_door",
+            "state": {
+              "half": "lower"
             }
-          ]
+          }
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }

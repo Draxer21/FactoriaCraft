@@ -968,6 +968,18 @@ public final class TerrainSelfTest {
                     .append(" recipes=").append(recipes).append('/').append(recipeFiles)
                     .append(" noLang=").append(noLang).append(" noItemModel=").append(noModel)
                     .append(" noBlockstate=").append(noState).append(" noLoot=").append(noLoot);
+            var pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+            var silk = pick.copy();
+            silk.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+            var at = net.minecraft.core.BlockPos.ZERO;
+            for (String name : new String[] {"tin_ore", "oil_shale", "armored_door"}) {
+                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, name));
+                var state = block.defaultBlockState();
+                out.append(' ').append(name).append('=').append(net.minecraft.world.level.block.Block.getDrops(state, level, at, null, null, pick))
+                        .append("/silk=").append(net.minecraft.world.level.block.Block.getDrops(state, level, at, null, null, silk));
+            }
         } catch (RuntimeException e) {
             out.append(" error=").append(e);
         }
