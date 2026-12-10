@@ -7,29 +7,18 @@ jobs:
     if: github.ref == 'refs/heads/probe'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - name: javap
+      - name: versions
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          chmod +x gradlew
-          ./gradlew compileJava -q > /dev/null 2>&1 || true
           {
           echo '```'
-          jars=$(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -iE "minecraft|neoforge" | grep -v sources)
-          for c in net.minecraft.client.color.item.ItemTintSource net.minecraft.client.color.item.ItemTintSources net.minecraft.client.color.item.CustomModelDataSource "net.neoforged.neoforge.client.event.RegisterColorHandlersEvent\$ItemTintSources" net.minecraft.client.renderer.texture.SpriteContents com.mojang.blaze3d.platform.NativeImage; do
-            for j in $jars; do
-              p=$(echo "$c" | tr . /).class
-              if unzip -l "$j" 2>/dev/null | grep -q " $p$"; then echo "== $c ($j)"; javap -cp "$j" "$c" 2>&1 | head -40; break; fi
-            done
-          done
+          echo "== MC"; curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.latest, ([.versions[]|select(.id|startswith("26."))|.id+" "+.type+" "+.releaseTime][0:12]|.[])'
+          echo "== NeoForge"; curl -s "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge" | jq -r '.versions[]' | grep "^26\.[23]" | tail -15
+          echo "== NeoGradle userdev"; curl -s "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/gradle/userdev" | jq -r '.versions[-5:][]'
+          echo "== JEI"; curl -s "https://maven.blamejared.com/mezz/jei/maven-metadata.xml" | head -0; for mc in 26.3 26.2; do curl -s "https://maven.blamejared.com/mezz/jei/jei-$mc-neoforge-api/maven-metadata.xml" | grep -o "<latest>[^<]*\|<release>[^<]*" | head -2 | sed "s/^/$mc /"; done
+          echo "== Jade"; curl -s "https://api.modrinth.com/v2/project/jade/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%2226.3%22%5D" | jq -r '.[0:3][]|.version_number'
+          echo "== Bonded"; curl -s "https://api.modrinth.com/v2/project/bonded/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%2226.3%22%5D" | jq -r '.[0:2][]|.version_number'
           echo '```'
           } > r.md
-          head -c 60000 r.md > r2.md
-          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@r2.md
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@r.md
