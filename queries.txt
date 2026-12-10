@@ -1,7 +1,4 @@
-find providers/number/ints/|providers/number/floats/
-javap net.minecraft.world.level.block.entity.FurnaceBlockEntity
-find Registries$|core/registries/Registries
-javap net.minecraft.core.registries.Registries INT_PROVIDER|FLOAT_PROVIDER|CONTEXT
-find data/registries/|ContextIntProviders|CookingFuels|VanillaFuel
-javap net.minecraft.world.level.storage.loot.LootContext$Builder
-javap net.minecraft.world.level.storage.loot.LootParams$Builder
+javap net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt$Constant
+javap net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat$Constant
+find providers/number/ints/(Resolvable|Constant)
+javap net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity public|protected
