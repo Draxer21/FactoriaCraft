@@ -47,9 +47,7 @@ jobs:
             fi
           done < probe/queries.txt
           C=$(grep "client.jar" jars.txt | head -1)
-          echo "== vanilla worldgen dirs"; unzip -Z1 "$C" | grep "^data/minecraft/worldgen/" | cut -d/ -f4 | sort -u
-          echo "== ore_iron feature"; for f in $(unzip -Z1 "$C" | grep -E "worldgen/[a-z_]*/ore_iron(_upper)?\.json$" | head -3); do echo "-- $f"; unzip -p "$C" "$f" | head -c 900; echo; done
-          echo "== biome modifier dirs"; unzip -Z1 $(grep neoforge-26.3.0.119-universal jars.txt | head -1) | grep -i "biome_modifier\|data/neoforge/" | head -10
+          for f in $(unzip -Z1 "$C" | grep -E "advancement/recipes/misc/(bucket|compass)\.json$|loot_table/blocks/(iron_block|furnace)\.json$|recipe/(furnace|iron_block|iron_ingot_from_blasting_raw_iron)\.json$|tags/item/(logs|planks)\.json$" | head -8); do echo "-- $f"; unzip -p "$C" "$f" | head -c 1200; echo; done
           echo '```'
           } > r.md
           head -c 64000 r.md > r2.md
