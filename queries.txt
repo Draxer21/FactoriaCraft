@@ -1,12 +1,18 @@
-find /AxeItem|/ShovelItem|/PickaxeItem|/HoeItem|/SwordItem|/DiggerItem
-find GLFW|InputConstants|KeyEvent|/input/Key
-find FuelValues|fuel/Fuel|FuelMap
-javap net.minecraft.world.level.block.Block codec|simpleCodec|Codec
-javap net.minecraft.world.level.block.BaseEntityBlock codec|Codec
+javap net.minecraft.world.level.block.Block Codec|codec|static .* simple
+javap net.minecraft.world.level.block.state.BlockBehaviour codec|Codec
+find /SubmitNodeCollector|NodeCollector
+find [Ff]uel
+find BonemealSource|Prediction$|/PushReaction|/StatePredicate
+javap net.minecraft.world.item.Item$Properties axe|shovel|pickaxe|tool|sword|hoe|Properties\(
+javap net.minecraft.world.item.Item mineBlock|postHurtEnemy|useOn|isCorrectTool|getDestroySpeed
+javap net.minecraft.world.item.ToolMaterial
+find /item/.*(Axe|Shovel|Tool|Digger)
+javap com.mojang.blaze3d.platform.InputConstants KEY_|Type|getKey
+javap com.mojang.blaze3d.platform.InputConstants$Type
+javap net.minecraft.world.level.material.PushReaction
+javap net.minecraft.world.level.block.state.BlockBehaviour$Properties isViewBlocking|isSuffocating|pushReaction|isRedstoneConductor
+javap net.minecraft.world.entity.Entity hurtMarked|markHurt|needsSync|setDeltaMovement|Velocity|velocity
+javap net.neoforged.fml.config.ModConfig$Type
+javap net.minecraft.util.Prediction
+javap net.minecraft.world.level.block.BonemealSource
 javap net.minecraft.world.entity.player.Player drop
-javap net.minecraft.world.level.block.BonemealableBlock
-javap net.minecraft.world.level.Level fuel|Fuel
-javap net.minecraft.server.MinecraftServer fuel|Fuel
-javap com.mojang.blaze3d.vertex.PoseStack mulPose|rotate
-javap net.minecraft.client.renderer.SubmitNodeCollector submitModel
-javap net.minecraft.client.renderer.entity.EntityRenderer getBoundingBoxForCulling|affectedByCulling|shouldRender
