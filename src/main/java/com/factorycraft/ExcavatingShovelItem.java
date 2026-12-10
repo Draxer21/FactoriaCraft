@@ -41,7 +41,7 @@ public final class ExcavatingShovelItem extends Item {
         if (!flattenable || context.getClickedFace() == net.minecraft.core.Direction.DOWN || !level.getBlockState(pos.above()).isAir()) {
             return InteractionResult.PASS;
         }
-        level.playSound(context.getPlayer(), pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(context.getPlayer(), pos, SoundEvents.SHOVEL_FLATTEN.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
         if (!level.isClientSide()) {
             level.setBlock(pos, Blocks.DIRT_PATH.defaultBlockState(), 11);
             if (context.getPlayer() != null) context.getItemInHand().hurtAndBreak(1, context.getPlayer(), context.getHand());
