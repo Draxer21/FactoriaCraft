@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:containment_cell"
+        "recipes": "factorycraft:containment_cell"
       }
     }
   },

@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:netherite_hammer_smithing"
+        "recipes": "factorycraft:netherite_hammer_smithing"
       }
     }
   },

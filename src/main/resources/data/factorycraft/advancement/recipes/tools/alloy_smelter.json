@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:alloy_smelter"
+        "recipes": "factorycraft:alloy_smelter"
       }
     }
   },

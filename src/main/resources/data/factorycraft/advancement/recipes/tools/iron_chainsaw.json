@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:iron_chainsaw"
+        "recipes": "factorycraft:iron_chainsaw"
       }
     }
   },

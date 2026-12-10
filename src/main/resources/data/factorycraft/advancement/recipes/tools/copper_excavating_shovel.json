@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:copper_excavating_shovel"
+        "recipes": "factorycraft:copper_excavating_shovel"
       }
     }
   },

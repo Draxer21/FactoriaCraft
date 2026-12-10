@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:tower_crane"
+        "recipes": "factorycraft:tower_crane"
       }
     }
   },

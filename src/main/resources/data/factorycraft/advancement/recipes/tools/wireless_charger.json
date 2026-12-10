@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:wireless_charger"
+        "recipes": "factorycraft:wireless_charger"
       }
     }
   },

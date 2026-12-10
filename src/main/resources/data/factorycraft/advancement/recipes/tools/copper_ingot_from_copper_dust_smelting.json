@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:copper_ingot_from_copper_dust_smelting"
+        "recipes": "factorycraft:copper_ingot_from_copper_dust_smelting"
       }
     }
   },

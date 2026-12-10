@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:upgrade_big_tank"
+        "recipes": "factorycraft:upgrade_big_tank"
       }
     }
   },

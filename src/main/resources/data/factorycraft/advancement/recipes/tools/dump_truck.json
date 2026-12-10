@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:dump_truck"
+        "recipes": "factorycraft:dump_truck"
       }
     }
   },

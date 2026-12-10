@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "factorycraft:gold_ingot_from_gold_dust_blasting"
+        "recipes": "factorycraft:gold_ingot_from_gold_dust_blasting"
       }
     }
   },
