@@ -878,6 +878,12 @@ public final class TerrainSelfTest {
                     .append(" iron=").append(iron == null ? "null" : iron.durability());
             ItemStack hammer = ToolForge.forge(ToolForge.Kind.HAMMER, new ItemStack(Items.QUARTZ), quartz, level.registryAccess());
             out.append(" quartzHammerTint=").append(hammer.has(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA) ? "fixed" : "auto");
+            ToolForge.Stats diamondLike = ToolForge.fromModPickaxe(Items.DIAMOND);
+            out.append(" diamondFromPickaxe=").append(diamondLike == null ? "null" : diamondLike.durability() + "/t" + diamondLike.tier()
+                    + "/s" + diamondLike.speed() + "/a" + diamondLike.attack() + "/e" + diamondLike.enchantability());
+            ToolForge.Stats lapis = ToolForge.fromModPickaxe(Items.LAPIS_LAZULI);
+            out.append(" lapisFromOre=").append(lapis == null ? "null" : lapis.durability() + "/t" + lapis.tier());
+            out.append(" stick=").append(ToolForge.fromModPickaxe(Items.STICK) == null ? "null" : "stats");
             int[] ruby = new int[16];
             for (int i = 0; i < 16; i++) ruby[i] = i < 12 ? 0xFFC0103A : 0x00000000;
             out.append(" rubyTexture=").append(Integer.toHexString(ToolForge.textureColour(ruby, 4, 4)));

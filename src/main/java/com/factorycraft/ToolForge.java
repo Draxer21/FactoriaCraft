@@ -43,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  * speed, mining level, damage and colour come from the material:
  * - known materials (vanilla, FactoryCraft) have hand-tuned stats;
  * - another mod's material borrows the stats of that mod's own pickaxe for it;
- * - anything else tagged as an ingot or gem gets iron-like stats;
+ * - another mod's material copies its own pickaxe or sword, or else gets the stats of the level its ore needs
+ *   (iron-like for an ingot or gem with no ore found);
  * - datapacks can tune or add any material (see {@link ToolMaterials}).
  * A material without a colour of its own is tinted from its texture.
  * Some materials add a trait: igneous crystal smelts what it mines; voidnite
@@ -140,41 +141,134 @@ public final class ToolForge {
         Stats known = KNOWN.get(id);
         if (known != null) return known;
         Stats borrowed = fromModPickaxe(item);
-        if (borrowed != null) return borrowed;
-        ItemStack stack = new ItemStack(item);
-        if (stack.is(tag("ingots")) || stack.is(tag("gems"))) return DEFAULT;
-        return null;
+        return borrowed;
     }
 
     private static TagKey<Item> tag(String path) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
     }
 
-    /** Another mod's material: copy its own pickaxe (the one repaired with it). */
-    private static @Nullable Stats fromModPickaxe(Item material) {
+    /** Stats by mining level when a material has no tools of its own: like stone, iron, diamond and netherite tools. */
+    private static final Stats[] BY_TIER = {
+            new Stats(60, 4.0F, 0.0F, 20, 0, AUTO_COLOR, false, ""),
+            new Stats(180, 5.0F, 1.0F, 14, 1, AUTO_COLOR, false, ""),
+            new Stats(250, 6.0F, 2.0F, 14, 2, AUTO_COLOR, false, ""),
+            new Stats(1200, 8.0F, 3.0F, 12, 3, AUTO_COLOR, false, ""),
+            new Stats(1900, 9.0F, 4.0F, 15, 4, AUTO_COLOR, false, "")};
+
+    /**
+     * Another mod's material, best source first:
+     * 1. its own pickaxe (repaired with it, or named "&lt;material&gt;_pickaxe"): durability, speed, level, damage, enchantability;
+     * 2. its sword or another of its tools: durability and damage, the rest from the level of its ore;
+     * 3. only the ore: the level the ore needs, plus one for rare or epic materials.
+     */
+    static @Nullable Stats fromModPickaxe(Item material) {
         Holder<Item> holder = material.builtInRegistryHolder();
+        Identifier id = BuiltInRegistries.ITEM.getKey(material);
+        String name = materialName(material, id);
+        Item pickaxe = null, sword = null, other = null;
         for (Item candidate : BuiltInRegistries.ITEM) {
+            if (candidate == material) continue;
             var components = candidate.components();
+            Identifier cid = BuiltInRegistries.ITEM.getKey(candidate);
             Repairable repairable = components.get(DataComponents.REPAIRABLE);
-            Tool tool = components.get(DataComponents.TOOL);
-            if (repairable == null || tool == null || !repairable.items().contains(holder)) continue;
-            float speed = 0.0F;
-            int tier = 3;
-            boolean pickaxe = false;
+            boolean repairedWith = repairable != null && repairable.items().contains(holder);
+            boolean named = cid.getNamespace().equals(id.getNamespace()) && cid.getPath().startsWith(name + "_");
+            if (!repairedWith && !named) continue;
+            if (components.get(DataComponents.MAX_DAMAGE) == null) continue;
+            String path = cid.getPath();
+            if (pickaxe == null && (path.endsWith("_pickaxe") || minesStone(components.get(DataComponents.TOOL)))) pickaxe = candidate;
+            else if (sword == null && path.endsWith("_sword")) sword = candidate;
+            else if (other == null && (path.endsWith("_axe") || path.endsWith("_shovel") || path.endsWith("_hoe"))) other = candidate;
+        }
+        int oreTier = oreTier(name, id.getNamespace(), material);
+        if (pickaxe == null && sword == null && other == null) {
+            return oreTier < 0 ? null : BY_TIER[oreTier];
+        }
+        Stats base = BY_TIER[Math.max(oreTier, 2)];
+        Item main = pickaxe != null ? pickaxe : sword != null ? sword : other;
+        var components = main.components();
+        int durability = components.getOrDefault(DataComponents.MAX_DAMAGE, base.durability());
+        float speed = base.speed();
+        int tier = oreTier >= 0 ? oreTier : base.tier();
+        Tool tool = pickaxe != null ? components.get(DataComponents.TOOL) : null;
+        if (tool != null) {
             for (Tool.Rule rule : tool.rules()) {
                 var tagKey = rule.blocks().unwrapKey();
                 if (tagKey.isEmpty()) continue;
-                if (tagKey.get().equals(BlockTags.MINEABLE_WITH_PICKAXE) && rule.speed().isPresent()) {
-                    pickaxe = true;
-                    speed = rule.speed().get();
-                }
+                if (tagKey.get().equals(BlockTags.MINEABLE_WITH_PICKAXE) && rule.speed().isPresent()) speed = rule.speed().get();
                 if (rule.correctForDrops().isPresent() && !rule.correctForDrops().get()) tier = tierOf(tagKey.get());
             }
-            if (!pickaxe) continue;
-            Integer durability = components.get(DataComponents.MAX_DAMAGE);
-            return new Stats(durability == null ? 500 : durability, speed, 2.5F, 14, tier, AUTO_COLOR, false, "");
         }
-        return null;
+        // Damage bonus over the tool's own base, as vanilla materials count it (pickaxe base 1, sword base 3).
+        float attack = base.attack();
+        if (sword != null) attack = Math.max(0.0F, attackDamage(sword) - 3.0F);
+        else if (pickaxe != null) attack = Math.max(0.0F, attackDamage(pickaxe) - 1.0F);
+        Enchantable enchantable = components.get(DataComponents.ENCHANTABLE);
+        int enchant = enchantable != null ? enchantable.value() : base.enchantability();
+        boolean fireproof = components.get(DataComponents.DAMAGE_RESISTANT) != null;
+        return new Stats(durability, speed, attack, enchant, Math.max(0, Math.min(4, tier)), AUTO_COLOR, fireproof, "");
+    }
+
+    private static boolean minesStone(@Nullable Tool tool) {
+        if (tool == null) return false;
+        for (Tool.Rule rule : tool.rules()) {
+            if (rule.blocks().unwrapKey().map(BlockTags.MINEABLE_WITH_PICKAXE::equals).orElse(false) && rule.speed().isPresent()) return true;
+        }
+        return false;
+    }
+
+    private static float attackDamage(Item item) {
+        ItemAttributeModifiers modifiers = item.components().get(DataComponents.ATTRIBUTE_MODIFIERS);
+        if (modifiers == null) return 0.0F;
+        float damage = 0.0F;
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            if (entry.attribute().value() == Attributes.ATTACK_DAMAGE.value()) damage += (float) entry.modifier().amount();
+        }
+        return damage;
+    }
+
+    /** "ruby" for c:gems/ruby, orespawn:ruby or orespawn:ruby_gem. */
+    static String materialName(Item material, Identifier id) {
+        for (var tag : material.builtInRegistryHolder().tags().toList()) {
+            Identifier t = tag.location();
+            if (!t.getNamespace().equals("c")) continue;
+            for (String prefix : new String[] {"gems/", "ingots/"}) {
+                if (t.getPath().startsWith(prefix) && t.getPath().length() > prefix.length()) return t.getPath().substring(prefix.length());
+            }
+        }
+        return id.getPath().replaceFirst("_(ingot|gem|shard|crystal)$", "").replaceFirst("^raw_", "");
+    }
+
+    /**
+     * Mining level the material's ore needs (0-4), plus one for a rare or epic material; -1 if no ore is found
+     * and the material is no ingot or gem.
+     */
+    static int oreTier(String name, String namespace, Item material) {
+        Block ore = null;
+        TagKey<Block> ores = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores/" + name));
+        var tagged = BuiltInRegistries.BLOCK.get(ores);
+        if (tagged.isPresent() && tagged.get().size() > 0) ore = tagged.get().get(0).value();
+        if (ore == null) {
+            Block named = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(namespace, name + "_ore"));
+            if (named != net.minecraft.world.level.block.Blocks.AIR) ore = named;
+        }
+        ItemStack stack = new ItemStack(material);
+        int tier;
+        if (ore != null) {
+            var holder = ore.builtInRegistryHolder();
+            if (holder.is(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "needs_netherite_tool")))) tier = 4;
+            else if (holder.is(BlockTags.NEEDS_DIAMOND_TOOL)) tier = 3;
+            else if (holder.is(BlockTags.NEEDS_IRON_TOOL)) tier = 2;
+            else tier = 1;
+        } else if (stack.is(tag("ingots")) || stack.is(tag("gems"))) {
+            tier = 2;
+        } else {
+            return -1;
+        }
+        var rarity = stack.getRarity();
+        if (rarity == net.minecraft.world.item.Rarity.RARE || rarity == net.minecraft.world.item.Rarity.EPIC) tier++;
+        return Math.min(4, tier);
     }
 
     private static int tierOf(TagKey<Block> incorrect) {
