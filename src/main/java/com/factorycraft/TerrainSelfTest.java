@@ -928,6 +928,68 @@ public final class TerrainSelfTest {
         com.mojang.logging.LogUtils.getLogger().info("STONETEST {}", out);
     }
 
+    /** Audit: every registered item/block/entity has its assets, lang keys and loot table; data files all loaded. */
+    private static void logAudit(ServerLevel level) {
+        StringBuilder out = new StringBuilder();
+        try {
+            com.google.gson.JsonObject en = langFile("en_us"), es = langFile("es_es");
+            java.util.List<String> noLang = new java.util.ArrayList<>(), noModel = new java.util.ArrayList<>(),
+                    noState = new java.util.ArrayList<>(), noLoot = new java.util.ArrayList<>();
+            int items = 0, blocks = 0;
+            for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+                if (!id.getNamespace().equals(FactoryCraft.MOD_ID)) continue;
+                items++;
+                String key = item.getDescriptionId();
+                if (!en.has(key) || !es.has(key)) noLang.add(key);
+                if (!resource("/assets/factorycraft/items/" + id.getPath() + ".json")) noModel.add(id.getPath());
+            }
+            for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+                if (!id.getNamespace().equals(FactoryCraft.MOD_ID)) continue;
+                blocks++;
+                if (!resource("/assets/factorycraft/blockstates/" + id.getPath() + ".json")) noState.add(id.getPath());
+                boolean hasItem = block.asItem() != net.minecraft.world.item.Items.AIR;
+                if (hasItem && block.getLootTable().isPresent()
+                        && level.getServer().reloadableRegistries().getLootTable(block.getLootTable().get())
+                                == net.minecraft.world.level.storage.loot.LootTable.EMPTY) noLoot.add(id.getPath());
+            }
+            for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+                var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                if (!id.getNamespace().equals(FactoryCraft.MOD_ID)) continue;
+                String key = type.getDescriptionId();
+                if (!en.has(key) || !es.has(key)) noLang.add(key);
+            }
+            int recipeFiles = level.getServer().getResourceManager().listResources("recipe",
+                    r -> r.getNamespace().equals(FactoryCraft.MOD_ID) && r.getPath().endsWith(".json")).size();
+            long recipes = level.getServer().getRecipeManager().getRecipes().stream()
+                    .filter(r -> r.id().toString().contains(FactoryCraft.MOD_ID + ":")).count();
+            out.append("items=").append(items).append(" blocks=").append(blocks)
+                    .append(" recipes=").append(recipes).append('/').append(recipeFiles)
+                    .append(" noLang=").append(noLang).append(" noItemModel=").append(noModel)
+                    .append(" noBlockstate=").append(noState).append(" noLoot=").append(noLoot);
+        } catch (RuntimeException e) {
+            out.append(" error=").append(e);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("AUDITTEST {}", out);
+    }
+
+    private static com.google.gson.JsonObject langFile(String name) {
+        try (var in = TerrainSelfTest.class.getResourceAsStream("/assets/factorycraft/lang/" + name + ".json")) {
+            return com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (Exception e) {
+            return new com.google.gson.JsonObject();
+        }
+    }
+
+    private static boolean resource(String path) {
+        try (var in = TerrainSelfTest.class.getResourceAsStream(path)) {
+            return in != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static void logBonded() {
         java.util.function.Function<String, net.minecraft.tags.TagKey<net.minecraft.world.item.Item>> tag = path ->
                 net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
@@ -1089,6 +1151,7 @@ public final class TerrainSelfTest {
             logFurnaces(level, base);
             logToolMaterials(level);
             logStonework(level);
+            logAudit(level);
             int turbineRate = level.getBlockEntity(base.offset(240, 0, 0)) instanceof Energy.Source t ? t.rate() : -1;
             int photonRate = level.getBlockEntity(base.offset(250, 0, 0)) instanceof Energy.Source t ? t.rate() : -1;
             com.mojang.logging.LogUtils.getLogger().info(
