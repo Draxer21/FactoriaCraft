@@ -84,7 +84,7 @@ public final class VehicleClient {
     // ---------------------------------------------------------------- ticking
 
     private static final boolean GUIDE_DEMO = Boolean.getBoolean("factorycraft.guideDemo");
-    private static final String[] DEMO_CHAPTERS = {"nuclear:last", "armor", "look"};
+    private static final String[] DEMO_CHAPTERS = {"intro:text", "stonework:text", "forge:text", "reactor:text", "stonework", "excavator:text"};
     private static int demoTicks;
 
     /** CI: once in a world, show one chapter's recipes every 5 seconds. */

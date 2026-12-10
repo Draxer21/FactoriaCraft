@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
  * the language files (guide.factorycraft.<chapter>.title / .text).
  */
 public final class GuideScreen extends Screen {
-    private static final String[] CHAPTERS = {"intro", "engine", "upgrades", "excavator", "tunneler", "dump_truck", "paver", "harvester", "bulldozer", "tanker", "forester", "crane", "tower_crane", "locomotive", "drone", "belts", "processing", "well_drill", "power", "powered", "automation", "station", "mechanic", "tools", "nuclear", "reactor", "weapons", "clean_power", "logistics", "aircraft", "terrain", "materials", "exotic", "forge", "oil", "farm", "transport", "defense", "economy", "endgame", "research"};
+    private static final String[] CHAPTERS = {"intro", "engine", "upgrades", "excavator", "tunneler", "dump_truck", "paver", "harvester", "bulldozer", "tanker", "forester", "crane", "tower_crane", "locomotive", "drone", "belts", "processing", "stonework", "well_drill", "power", "powered", "automation", "station", "mechanic", "tools", "nuclear", "reactor", "weapons", "clean_power", "logistics", "aircraft", "terrain", "materials", "exotic", "forge", "oil", "farm", "transport", "defense", "economy", "endgame", "research"};
     private static final int HEADER = 24;
     private static final int FOOTER = 30;
     private static final int LINE = 11;
@@ -37,11 +37,11 @@ public final class GuideScreen extends Screen {
     }
 
     /** Opens a chapter at its first recipe page (used by the CI screenshot demo). */
-    /** {@code which}: "" first recipe page, "last" last page, or "N" the N-th recipe page. */
+    /** {@code which}: "" first recipe page, "text" first text page, "last" last page, or "N" the N-th recipe page. */
     static GuideScreen atRecipes(String chapterName, String which) {
         GuideScreen screen = new GuideScreen();
         screen.chapter = java.util.Arrays.asList(CHAPTERS).indexOf(chapterName);
-        screen.page = which.equals("last") ? Integer.MAX_VALUE : which.isEmpty() ? -1 : -Integer.parseInt(which);
+        screen.page = which.equals("text") ? 0 : which.equals("last") ? Integer.MAX_VALUE : which.isEmpty() ? -1 : -Integer.parseInt(which);
         return screen;
     }
 
