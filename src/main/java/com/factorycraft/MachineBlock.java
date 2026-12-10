@@ -210,7 +210,7 @@ public abstract class MachineBlock extends BaseEntityBlock {
             if (stack.getItem() instanceof WrenchItem && machine.upgradeCount() > 0) {
                 if (level.isClientSide()) return InteractionResult.SUCCESS;
                 for (ItemStack out : machine.removeUpgrades()) {
-                    if (!player.getInventory().add(out)) player.drop(out, false);
+                    if (!player.getInventory().add(out)) player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
                 player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.factorycraft.machine_upgrade.removed"));
                 return InteractionResult.SUCCESS_SERVER;
@@ -279,7 +279,7 @@ public abstract class MachineBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof DronePortBlockEntity port) {
             if (!level.isClientSide() && port.undock()) {
                 ItemStack drone = new ItemStack(Logistics.DELIVERY_DRONE_ITEM.value());
-                if (!player.getInventory().add(drone)) player.drop(drone, false);
+                if (!player.getInventory().add(drone)) player.drop(drone, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
             return InteractionResult.SUCCESS;
         }

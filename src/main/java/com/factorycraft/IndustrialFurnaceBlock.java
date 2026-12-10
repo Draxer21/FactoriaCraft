@@ -11,16 +11,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public final class IndustrialFurnaceBlock extends MachineBlock {
-    public static final MapCodec<IndustrialFurnaceBlock> CODEC = simpleCodec(IndustrialFurnaceBlock::new);
 
     public IndustrialFurnaceBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<IndustrialFurnaceBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

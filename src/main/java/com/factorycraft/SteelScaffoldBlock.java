@@ -24,7 +24,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * stand on its top deck. Breaking one brings down everything above it.
  */
 public final class SteelScaffoldBlock extends Block {
-    public static final MapCodec<SteelScaffoldBlock> CODEC = simpleCodec(SteelScaffoldBlock::new);
     private static final int MAX_HEIGHT = 64;
     private static final VoxelShape LEGS = Shapes.or(
             Block.box(0, 0, 0, 2, 16, 2), Block.box(14, 0, 0, 16, 16, 2),
@@ -35,10 +34,6 @@ public final class SteelScaffoldBlock extends Block {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<SteelScaffoldBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

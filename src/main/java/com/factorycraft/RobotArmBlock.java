@@ -37,7 +37,6 @@ import org.jspecify.annotations.Nullable;
  * right-click with an item to set it, sneak + empty hand to clear.
  */
 public final class RobotArmBlock extends BaseEntityBlock {
-    public static final MapCodec<RobotArmBlock> CODEC = simpleCodec(RobotArmBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** Arm reaching forward (just moved an item) or resting back. */
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -48,10 +47,6 @@ public final class RobotArmBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
     }
 
-    @Override
-    protected MapCodec<RobotArmBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

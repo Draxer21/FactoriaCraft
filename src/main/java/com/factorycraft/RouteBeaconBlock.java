@@ -31,7 +31,6 @@ import org.jspecify.annotations.Nullable;
  * 10 seconds there; dump trucks unload while they wait).
  */
 public final class RouteBeaconBlock extends BaseEntityBlock {
-    public static final MapCodec<RouteBeaconBlock> CODEC = simpleCodec(RouteBeaconBlock::new);
     public static final IntegerProperty INDEX = IntegerProperty.create("index", 1, 16);
     public static final BooleanProperty STOP = BooleanProperty.create("stop");
     private static final VoxelShape SHAPE = Shapes.or(Block.box(5, 0, 5, 11, 2, 11), Block.box(7, 2, 7, 9, 12, 9), Block.box(5.5, 12, 5.5, 10.5, 16, 10.5));
@@ -41,10 +40,6 @@ public final class RouteBeaconBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(INDEX, 1).setValue(STOP, false));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

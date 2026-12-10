@@ -45,7 +45,7 @@ public final class GreenhouseBlockEntity extends AreaMachineBlockEntity {
     private boolean needsWork(ServerLevel level, BlockPos pos, BlockState state) {
         if (state.is(Blocks.FARMLAND)) return state.getValue(BlockStateProperties.MOISTURE) < 7;
         if (state.getBlock() instanceof CropBlock crop) return true;
-        return state.getBlock() instanceof BonemealableBlock plant && plant.isValidBonemealTarget(level, pos, state)
+        return state.getBlock() instanceof BonemealableBlock plant && plant.isValidBonemealTarget(level, pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION)
                 && !(state.getBlock() instanceof net.minecraft.world.level.block.GrassBlock);
     }
 

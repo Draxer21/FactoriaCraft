@@ -88,7 +88,7 @@ public class CraneRenderer extends WorkVehicleRenderer {
 
         float shrink = Math.min(1.0F, crane.maxLoadHeight / crane.loadHeight);
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
+        poseStack.rotate(Axis.YP.rotationDegrees(-state.yRot));
         poseStack.translate(0.0F, crane.hookHeight, crane.hookForward);
         poseStack.scale(shrink, shrink, shrink);
         for (int i = 0; i < crane.offsets.size(); i++) {
@@ -104,9 +104,9 @@ public class CraneRenderer extends WorkVehicleRenderer {
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(AbstractBoat entity) {
+    protected AABB getBoundingBoxForCulling(AbstractBoat entity, float partialTick) {
         // The boom and the load reach well past the hull.
         float reach = entity instanceof CraneEntity crane ? crane.hookForward() + 5.0F : 6.0F;
-        return super.getBoundingBoxForCulling(entity).inflate(reach, 4.0, reach);
+        return super.getBoundingBoxForCulling(entity, partialTick).inflate(reach, 4.0, reach);
     }
 }

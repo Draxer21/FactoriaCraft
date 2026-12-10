@@ -103,7 +103,7 @@ public final class IndustrialFurnaceBlockEntity extends MachineBlockEntity imple
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
         if (level == null) return false;
-        boolean fuel = level.fuelValues().isFuel(stack);
+        boolean fuel = FuelHelper.isFuel(stack);
         if (slot == 1) return fuel;
         // Fuel goes to the fuel slot, everything smeltable to the input.
         return slot == 0 && !fuel && smeltResult(stack).isPresent();
@@ -165,7 +165,7 @@ public final class IndustrialFurnaceBlockEntity extends MachineBlockEntity imple
     private boolean refuel(Level level) {
         ItemStack fuel = items.get(1);
         if (fuel.isEmpty()) return false;
-        int burn = level.fuelValues().burnDuration(fuel);
+        int burn = FuelHelper.burnDuration(level, fuel);
         if (burn <= 0) return false;
         // Query the remainder (e.g. empty bucket from lava) before shrinking, like the vanilla furnace.
         ItemStackTemplate remainder = fuel.getCraftingRemainder();

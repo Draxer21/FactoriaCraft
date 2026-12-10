@@ -229,7 +229,7 @@ public final class TankerEntity extends WorkVehicleEntity implements HudInfo {
         if (held.isEmpty()) {
             player.setItemInHand(hand, result);
         } else if (!player.getInventory().add(result)) {
-            player.drop(result, false);
+            player.drop(result, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
     }
 

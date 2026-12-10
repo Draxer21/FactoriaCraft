@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 /** Fluid pipe: links a pump to cauldrons, generators (lava) and tanker trucks parked against it. */
 public final class FluidPipeBlock extends PipeBlock {
-    public static final MapCodec<FluidPipeBlock> CODEC = simpleCodec(FluidPipeBlock::new);
 
     public FluidPipeBlock(BlockBehaviour.Properties properties) {
         super(6.0F, properties);
@@ -26,10 +25,6 @@ public final class FluidPipeBlock extends PipeBlock {
         registerDefaultState(state);
     }
 
-    @Override
-    protected MapCodec<FluidPipeBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

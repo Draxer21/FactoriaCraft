@@ -48,7 +48,7 @@ public final class CableCarRenderer extends EntityRenderer<CableCarEntity, Cable
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(CableCarEntity entity) {
+    protected AABB getBoundingBoxForCulling(CableCarEntity entity, float partialTick) {
         Vec3 a = CableCarEntity.anchor(entity.from());
         Vec3 b = CableCarEntity.anchor(entity.to());
         return new AABB(a, b).inflate(1.0, 6.0, 1.0);
@@ -98,18 +98,18 @@ public final class CableCarRenderer extends EntityRenderer<CableCarEntity, Cable
             float pitch = (float) Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z));
             poseStack.pushPose();
             poseStack.translate(beam.from().x, beam.from().y, beam.from().z);
-            poseStack.mulPose(Axis.YP.rotation(yaw));
-            poseStack.mulPose(Axis.XP.rotation(-pitch));
+            poseStack.rotate(Axis.YP.rotation(yaw));
+            poseStack.rotate(Axis.XP.rotation(-pitch));
             poseStack.scale(beam.thickness(), beam.thickness(), (float) length);
             poseStack.translate(-0.5F, -0.5F, 0.0F);
             collector.submitMovingBlock(poseStack, beam.block(), state.outlineColor);
             poseStack.popPose();
         }
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.yRot));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - state.yRot));
         poseStack.translate(0.0F, 1.501F, 0.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        collector.submitModel(model, state, poseStack, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(model, state, poseStack, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }

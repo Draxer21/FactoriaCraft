@@ -74,7 +74,7 @@ public final class Exotic {
 
     public static final DeferredHolder<Block, Block> SULFUR_ORE = ore("sulfur_ore", 2.5F, SoundType.NETHER_ORE, 0);
     public static final DeferredHolder<Item, Item> SULFUR_ORE_ITEM = blockItem("sulfur_ore", SULFUR_ORE);
-    public static final DeferredHolder<Item, Item> SULFUR = item("sulfur");
+    public static final DeferredHolder<Item, Item> SULFUR = ITEMS.registerItem("sulfur", p -> new Item(p.component(net.minecraft.core.component.DataComponents.COOKING_FUEL, FuelHelper.fuel(800))));
 
     public static final DeferredHolder<Block, Block> COBALT_ORE = ore("cobalt_ore", 4.0F, SoundType.NETHER_ORE, 0);
     public static final DeferredHolder<Item, Item> COBALT_ORE_ITEM = blockItem("cobalt_ore", COBALT_ORE);
@@ -86,7 +86,7 @@ public final class Exotic {
     public static final DeferredHolder<Item, Item> COBALT_BLOCK_ITEM = blockItem("cobalt_block", COBALT_BLOCK);
 
     public static final DeferredHolder<Item, Item> INDUSTRIAL_QUARTZ = item("industrial_quartz");
-    public static final DeferredHolder<Item, Item> SOUL_FUEL = item("soul_fuel");
+    public static final DeferredHolder<Item, Item> SOUL_FUEL = ITEMS.registerItem("soul_fuel", p -> new Item(p.component(net.minecraft.core.component.DataComponents.COOKING_FUEL, FuelHelper.fuel(12800))));
 
     // ---------------------------------------------------------------- End
 

@@ -93,7 +93,7 @@ public final class TankWagonEntity extends CargoWagonEntity {
         if (player.getAbilities().instabuild) return;
         held.shrink(1);
         if (held.isEmpty()) player.setItemInHand(hand, result);
-        else if (!player.getInventory().add(result)) player.drop(result, false);
+        else if (!player.getInventory().add(result)) player.drop(result, false, net.minecraft.util.Prediction.SERVER_ONLY);
     }
 
     @Override

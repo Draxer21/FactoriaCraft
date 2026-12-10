@@ -104,7 +104,7 @@ public final class StorageTerminalScreen extends AbstractContainerScreen<Storage
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (search != null && search.isFocused() && event.key() != org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+        if (search != null && search.isFocused() && event.key() != com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
             search.keyPressed(event);
             return true;
         }

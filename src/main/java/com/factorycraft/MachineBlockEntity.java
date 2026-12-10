@@ -311,7 +311,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements WorldlyC
             if (!isOutputSlot(i) || items.get(i).isEmpty()) continue;
             ItemStack stack = items.get(i);
             items.set(i, ItemStack.EMPTY);
-            if (!player.getInventory().add(stack)) player.drop(stack, false);
+            if (!player.getInventory().add(stack)) player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
             gave = true;
         }
         if (gave) setChanged();

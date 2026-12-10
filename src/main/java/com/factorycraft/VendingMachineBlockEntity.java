@@ -97,7 +97,7 @@ public final class VendingMachineBlockEntity extends PoweredMachineBlockEntity i
         }
         items.set(PRICE, price);
         storePayment(payment);
-        if (!player.getInventory().add(bought)) player.drop(bought, false);
+        if (!player.getInventory().add(bought)) player.drop(bought, false, net.minecraft.util.Prediction.SERVER_ONLY);
         if (level != null) level.playSound(null, worldPosition, SoundEvents.VILLAGER_YES, SoundSource.BLOCKS, 0.6F, 1.4F);
         setChanged();
         return Component.translatable("message.factorycraft.vending.sold", goods.getCount(), goods.getHoverName());

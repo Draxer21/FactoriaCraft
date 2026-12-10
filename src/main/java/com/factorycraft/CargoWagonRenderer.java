@@ -64,7 +64,7 @@ public final class CargoWagonRenderer extends AbstractBoatRenderer {
             float forwardX = -Mth.sin(yaw);
             float forwardZ = Mth.cos(yaw);
             poseStack.translate(0.0F, PIVOT_HEIGHT, 0.0F);
-            poseStack.mulPose(new Quaternionf().rotationAxis(pitch * Mth.DEG_TO_RAD, forwardZ, 0.0F, -forwardX));
+            poseStack.rotate(new Quaternionf().rotationAxis(pitch * Mth.DEG_TO_RAD, forwardZ, 0.0F, -forwardX));
             poseStack.translate(0.0F, -PIVOT_HEIGHT, 0.0F);
         }
         poseStack.scale(SCALE, SCALE, SCALE);

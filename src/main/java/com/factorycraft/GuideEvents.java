@@ -21,7 +21,7 @@ public final class GuideEvents {
         CompoundTag persisted = data.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
         if (persisted.getBooleanOr(GIVEN, false)) return;
         ItemStack book = new ItemStack(FactoryCraft.GUIDE_BOOK.value());
-        if (!player.getInventory().add(book)) player.drop(book, false);
+        if (!player.getInventory().add(book)) player.drop(book, false, net.minecraft.util.Prediction.SERVER_ONLY);
         persisted.putBoolean(GIVEN, true);
         data.put(Player.PERSISTED_NBT_TAG, persisted);
     }

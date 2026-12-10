@@ -115,7 +115,7 @@ public final class NukeBlast {
             if (away.lengthSqr() < 1.0E-4) away = new Vec3(0, 1, 0);
             Vec3 push = away.normalize().scale(3.0 * strength).add(0, 0.8 * strength, 0);
             entity.push(push.x, push.y, push.z);
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
             if (entity instanceof LivingEntity living && strength > 0.3) {
                 living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.BLINDNESS, 100, 0));

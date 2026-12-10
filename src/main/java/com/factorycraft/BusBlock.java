@@ -28,12 +28,10 @@ import org.jspecify.annotations.Nullable;
 public final class BusBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     private final boolean export;
-    private final MapCodec<BusBlock> codec;
 
     public BusBlock(BlockBehaviour.Properties properties, boolean export) {
         super(properties);
         this.export = export;
-        this.codec = MapCodec.unit(this);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -41,10 +39,6 @@ public final class BusBlock extends BaseEntityBlock {
         return export;
     }
 
-    @Override
-    protected MapCodec<BusBlock> codec() {
-        return codec;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

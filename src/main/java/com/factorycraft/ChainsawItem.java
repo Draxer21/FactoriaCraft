@@ -10,7 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.Level;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * buildings are safe; sneak to cut a single block. Each extra log costs one
  * durability, and it stops before the chainsaw would break.
  */
-public final class ChainsawItem extends AxeItem {
+public final class ChainsawItem extends Item {
     private static final int MAX_LOGS = 256;
     private final boolean industrial;
 
@@ -33,7 +33,7 @@ public final class ChainsawItem extends AxeItem {
 
     /** {@code industrial}: the Mechanic's version, fells giant trees (1024 logs) and clears their leaves too. */
     public ChainsawItem(ToolMaterial material, float damage, float speed, Properties properties, boolean industrial) {
-        super(material, damage, speed, properties);
+        super(properties.axe(material, damage, speed));
         this.industrial = industrial;
     }
 

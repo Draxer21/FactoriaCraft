@@ -14,19 +14,13 @@ import org.jspecify.annotations.Nullable;
 /** A machine block whose behaviour is all in its block entity (generator, washer, press, mixer...). */
 public class SimpleMachineBlock extends MachineBlock {
     private final Supplier<? extends BlockEntityType<? extends MachineBlockEntity>> type;
-    private final MapCodec<SimpleMachineBlock> codec;
 
     public SimpleMachineBlock(BlockBehaviour.Properties properties,
                               Supplier<? extends BlockEntityType<? extends MachineBlockEntity>> type) {
         super(properties);
         this.type = type;
-        this.codec = MapCodec.unit(this);
     }
 
-    @Override
-    protected MapCodec<SimpleMachineBlock> codec() {
-        return codec;
-    }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

@@ -31,7 +31,6 @@ import org.jspecify.annotations.Nullable;
  * belt or straight into a container.
  */
 public final class ElevatorBlock extends BaseEntityBlock {
-    public static final MapCodec<ElevatorBlock> CODEC = simpleCodec(ElevatorBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** Thin corner posts only: the shaft itself is open so things can enter and ride it. */
     private static final VoxelShape POSTS = Shapes.or(
@@ -43,10 +42,6 @@ public final class ElevatorBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<ElevatorBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

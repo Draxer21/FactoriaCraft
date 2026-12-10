@@ -84,7 +84,7 @@ public final class TunnelerRenderer extends AbstractBoatRenderer {
             float pivotZ = -forwardZ * TunnelerEntity.SEAT_OFFSET_BACK;
             float pivotY = TunnelerEntity.SEAT_HEIGHT;
             poseStack.translate(pivotX, pivotY, pivotZ);
-            poseStack.mulPose(new Quaternionf().rotationAxis(pitch * Mth.DEG_TO_RAD, forwardZ, 0.0F, -forwardX));
+            poseStack.rotate(new Quaternionf().rotationAxis(pitch * Mth.DEG_TO_RAD, forwardZ, 0.0F, -forwardX));
             poseStack.translate(-pivotX, -pivotY, -pivotZ);
         }
         poseStack.scale(SCALE, SCALE, SCALE);

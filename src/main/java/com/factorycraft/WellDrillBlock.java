@@ -11,16 +11,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public final class WellDrillBlock extends MachineBlock {
-    public static final MapCodec<WellDrillBlock> CODEC = simpleCodec(WellDrillBlock::new);
 
     public WellDrillBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<WellDrillBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

@@ -136,7 +136,7 @@ public final class ContractBoardBlockEntity extends MachineBlockEntity {
             c.delivered += give;
             if (c.done()) {
                 ItemStack reward = c.reward.copy();
-                if (!player.getInventory().add(reward)) player.drop(reward, false);
+                if (!player.getInventory().add(reward)) player.drop(reward, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 if (level instanceof ServerLevel server) {
                     ExperienceOrb.award(server, player.position(), 20 + c.wanted / 4);
                     server.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1.2F);

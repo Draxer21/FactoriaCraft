@@ -249,7 +249,7 @@ public final class FluidStorage extends SnapshotJournal<FluidStorage.Slot[]> imp
                 if (!player.isCreative()) {
                     stack.shrink(1);
                     if (stack.isEmpty()) player.setItemInHand(hand, filled);
-                    else if (!player.getInventory().add(filled)) player.drop(filled, false);
+                    else if (!player.getInventory().add(filled)) player.drop(filled, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
                 player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BUCKET_FILL,
                         net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);

@@ -150,7 +150,7 @@ public final class StorageTerminalMenu extends AbstractContainerMenu {
                 ItemStack taken = network.extract(resource, max);
                 if (!player.getInventory().add(taken) && !taken.isEmpty()) {
                     ItemStack back = network.insert(taken);
-                    if (!back.isEmpty()) player.drop(back, false);
+                    if (!back.isEmpty()) player.drop(back, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
             } else if (carried.isEmpty()) {
                 setCarried(network.extract(resource, action.single() ? Math.max(1, max / 2) : max));

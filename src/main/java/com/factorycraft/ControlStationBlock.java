@@ -29,7 +29,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * engine, cargo, where it is) and every generator within 64 blocks (charge).
  */
 public final class ControlStationBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<ControlStationBlock> CODEC = simpleCodec(ControlStationBlock::new);
     private static final double VEHICLE_RANGE = 256.0;
     private static final int GENERATOR_CHUNKS = 4;
 
@@ -38,10 +37,6 @@ public final class ControlStationBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<ControlStationBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

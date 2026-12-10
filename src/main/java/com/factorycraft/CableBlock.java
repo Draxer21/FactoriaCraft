@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 /** Power cable: connects to other cables, generators and powered machines on all six sides. */
 public final class CableBlock extends PipeBlock {
-    public static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
 
     public CableBlock(BlockBehaviour.Properties properties) {
         super(6.0F, properties);
@@ -25,10 +24,6 @@ public final class CableBlock extends PipeBlock {
         registerDefaultState(state);
     }
 
-    @Override
-    protected MapCodec<CableBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

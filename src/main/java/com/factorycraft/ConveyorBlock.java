@@ -40,7 +40,6 @@ import org.jspecify.annotations.Nullable;
  * Corners are automatic too: a belt fed only from one side shows a curve.
  */
 public final class ConveyorBlock extends BaseEntityBlock {
-    public static final MapCodec<ConveyorBlock> CODEC = simpleCodec(ConveyorBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<ConveyorSlope> SLOPE = EnumProperty.create("slope", ConveyorSlope.class);
     public static final EnumProperty<ConveyorTurn> TURN = EnumProperty.create("turn", ConveyorTurn.class);
@@ -99,10 +98,6 @@ public final class ConveyorBlock extends BaseEntityBlock {
                 .setValue(TURN, ConveyorTurn.STRAIGHT));
     }
 
-    @Override
-    protected MapCodec<ConveyorBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

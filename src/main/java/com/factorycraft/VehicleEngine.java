@@ -330,7 +330,7 @@ public final class VehicleEngine {
         for (int i = 0; i < modules.getContainerSize(); i++) {
             ItemStack module = modules.removeItemNoUpdate(i);
             if (module.isEmpty()) continue;
-            if (!player.getInventory().add(module)) player.drop(module, false);
+            if (!player.getInventory().add(module)) player.drop(module, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         modules.setChanged();
         vehicle.level().playSound(null, vehicle.getX(), vehicle.getY(), vehicle.getZ(),
@@ -411,7 +411,7 @@ public final class VehicleEngine {
         for (int i = 0; i < bay.getContainerSize(); i++) {
             ItemStack stack = bay.getItem(i);
             if (stack.isEmpty() || !isBayFuel(stack)) continue;
-            int burn = vehicle.level().fuelValues().burnDuration(stack);
+            int burn = FuelHelper.burnDuration(vehicle.level(), stack);
             while (burn > 0 && !stack.isEmpty() && getFuel() + burn <= maxFuel()) {
                 setFuel(getFuel() + burn);
                 stack.shrink(1);
@@ -430,7 +430,7 @@ public final class VehicleEngine {
         ItemStack held = player.getItemInHand(hand);
         boolean module = held.getItem() instanceof UpgradeModuleItem;
         boolean wrench = held.getItem() instanceof WrenchItem;
-        int burn = held.isEmpty() || module || wrench ? 0 : vehicle.level().fuelValues().burnDuration(held);
+        int burn = held.isEmpty() || module || wrench ? 0 : FuelHelper.burnDuration(vehicle.level(), held);
         if (!module && !wrench && burn <= 0) return null;
         if (vehicle.level().isClientSide()) return InteractionResult.SUCCESS;
 
@@ -452,7 +452,7 @@ public final class VehicleEngine {
                     held = rest;
                     break;
                 } else if (!player.getInventory().add(rest)) {
-                    player.drop(rest, false);
+                    player.drop(rest, false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
             }
         }

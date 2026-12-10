@@ -23,7 +23,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * stray lights never stay behind (e.g. after a crash or server restart).
  */
 public final class VehicleLightBlock extends Block {
-    public static final MapCodec<VehicleLightBlock> CODEC = simpleCodec(VehicleLightBlock::new);
     private static final int CHECK_INTERVAL = 20;
     private static final double OWNER_SEARCH_RADIUS = 24.0;
 
@@ -31,10 +30,6 @@ public final class VehicleLightBlock extends Block {
         super(properties);
     }
 
-    @Override
-    public MapCodec<VehicleLightBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

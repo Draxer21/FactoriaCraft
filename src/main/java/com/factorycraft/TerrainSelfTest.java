@@ -1110,7 +1110,7 @@ public final class TerrainSelfTest {
                         net.minecraft.resources.Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, ore))).isPresent()) exotic++;
             }
             com.mojang.logging.LogUtils.getLogger().info("EXOTICTEST features={}/4 soulFuelBurn={} purpurCrushes={} alloyRecipes={}",
-                    exotic, level.fuelValues().burnDuration(new ItemStack(Exotic.SOUL_FUEL.value())),
+                    exotic, FuelHelper.burnDuration(level, new ItemStack(Exotic.SOUL_FUEL.value())),
                     CrusherRecipes.resultFor(new ItemStack(Items.PURPUR_BLOCK)), AlloySmelterBlockEntity.RECIPES.size());
             ItemStack cobalt = new ItemStack(Exotic.COBALT_INGOT.value(), 3);
             ItemStack drill = ToolForge.forge(ToolForge.Kind.DRILL, cobalt, ToolForge.statsFor(cobalt), level.registryAccess());
@@ -1158,8 +1158,8 @@ public final class TerrainSelfTest {
                     "ENERGYTEST turbine={} photon={} refinery=[{}] fermenter=[{}] generatorStored={} dieselBurn={} biofuelBurn={} oilHere={}",
                     turbineRate, photonRate, outputs(level, base.offset(260, 0, 0)), outputs(level, base.offset(270, 0, 0)),
                     level.getBlockEntity(base.offset(280, 0, 0)) instanceof Energy.Source g ? g.stored() : -1,
-                    level.fuelValues().burnDuration(new ItemStack(FactoryCraft.DIESEL.value())),
-                    level.fuelValues().burnDuration(new ItemStack(FactoryCraft.BIOFUEL.value())),
+                    FuelHelper.burnDuration(level, new ItemStack(FactoryCraft.DIESEL.value())),
+                    FuelHelper.burnDuration(level, new ItemStack(FactoryCraft.BIOFUEL.value())),
                     OilDeposits.richness(level, net.minecraft.world.level.ChunkPos.containing(base)));
             com.mojang.logging.LogUtils.getLogger().info("MATERIALSTEST smelter={} oreFeatures={}/4 tinTagged={} pressWire={}",
                     out, ores, new ItemStack(Materials.TIN.ingot().value()).is(tin),

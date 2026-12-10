@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.ChestMenu;
@@ -165,7 +164,7 @@ public final class FactoryCraft {
                     .noOcclusion()
                     .noLootTable()
                     .instabreak()
-                    .pushReaction(PushReaction.DESTROY)
+                    .pushReaction(PushReaction.POPPED)
                     .lightLevel(state -> 15)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ExcavatorEntity>> EXCAVATOR = ENTITY_TYPES.register("excavator", () ->
@@ -614,8 +613,10 @@ public final class FactoryCraft {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WirelessChargerBlockEntity>> WIRELESS_CHARGER_BLOCK_ENTITY =
             BLOCK_ENTITY_TYPES.register("wireless_charger", () -> new BlockEntityType<>(WirelessChargerBlockEntity::new, WIRELESS_CHARGER.value()));
     public static final DeferredHolder<Item, Item> CRUDE_OIL = ITEMS.registerItem("crude_oil", properties -> new Item(properties.stacksTo(16)));
-    public static final DeferredHolder<Item, Item> DIESEL = ITEMS.registerItem("diesel", properties -> new Item(properties.stacksTo(16)));
-    public static final DeferredHolder<Item, Item> BIOFUEL = ITEMS.registerItem("biofuel", properties -> new Item(properties.stacksTo(16)));
+    public static final DeferredHolder<Item, Item> DIESEL = ITEMS.registerItem("diesel", properties -> new Item(properties.stacksTo(16)
+            .component(net.minecraft.core.component.DataComponents.COOKING_FUEL, FuelHelper.fuel(24000))));
+    public static final DeferredHolder<Item, Item> BIOFUEL = ITEMS.registerItem("biofuel", properties -> new Item(properties.stacksTo(16)
+            .component(net.minecraft.core.component.DataComponents.COOKING_FUEL, FuelHelper.fuel(12000))));
     public static final DeferredHolder<Block, Block> ASPHALT = BLOCKS.register("asphalt", () ->
             new Block(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(MOD_ID, "asphalt")))
@@ -798,7 +799,7 @@ public final class FactoryCraft {
         Endgame.init();
         ResearchBlocks.init();
         ProductionStats.init();
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, FactoryConfig.SPEC);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SYNCED, FactoryConfig.SPEC);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         MENUS.register(modEventBus);

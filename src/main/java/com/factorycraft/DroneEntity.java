@@ -156,7 +156,7 @@ public final class DroneEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         if (!player.getInventory().add(new ItemStack(FactoryCraft.DRONE_ITEM.value()))) {
-            player.drop(new ItemStack(FactoryCraft.DRONE_ITEM.value()), false);
+            player.drop(new ItemStack(FactoryCraft.DRONE_ITEM.value()), false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         discard();
         return InteractionResult.SUCCESS_SERVER;

@@ -81,14 +81,14 @@ public final class GeneratorBlockEntity extends MachineBlockEntity implements Me
 
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
-        return slot == 0 && level != null && level.fuelValues().isFuel(stack);
+        return slot == 0 && level != null && FuelHelper.isFuel(stack);
     }
 
     @Override
     protected boolean work(Level level) {
         if (burnLeft <= 0 && energy + OUTPUT <= CAPACITY) {
             ItemStack fuel = items.get(0);
-            int burn = fuel.isEmpty() ? 0 : level.fuelValues().burnDuration(fuel);
+            int burn = fuel.isEmpty() ? 0 : FuelHelper.burnDuration(level, fuel);
             if (burn > 0) {
                 cleanFuel = fuel.is(FactoryCraft.BIOFUEL.value());
                 ItemStackTemplate remainder = fuel.getCraftingRemainder();
@@ -98,7 +98,7 @@ public final class GeneratorBlockEntity extends MachineBlockEntity implements Me
                 setChanged();
             } else if (fuel.isEmpty() && fluids.amount(0) >= FluidStorage.BUCKET) {
                 net.minecraft.world.level.material.Fluid liquid = fluids.fluid(0);
-                int liquidBurn = level.fuelValues().burnDuration(new ItemStack(Fuels.canister(liquid)));
+                int liquidBurn = FuelHelper.burnDuration(level, new ItemStack(Fuels.canister(liquid)));
                 if (liquidBurn > 0) {
                     cleanFuel = liquid == Fuels.BIOFUEL.value();
                     fluids.take(0, FluidStorage.BUCKET);

@@ -86,10 +86,10 @@ public final class Defense {
             BLOCK_ENTITY_TYPES.register("shutter", () -> new BlockEntityType<>(ShutterControllerBlockEntity::new, SHUTTER.value()));
     public static final DeferredHolder<Block, Block> SHUTTER_PANEL = BLOCKS.register("shutter_panel", () ->
             new ShutterPanelBlock(props("shutter_panel").strength(50.0F, 3_600_000.0F).sound(SoundType.METAL)
-                    .noOcclusion().pushReaction(PushReaction.BLOCK)));
+                    .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     public static final DeferredHolder<Block, Block> ARMORED_DOOR = BLOCKS.register("armored_door", () ->
             new DoorBlock(BlockSetType.IRON, props("armored_door").strength(25.0F, 3_600_000.0F).sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.BLOCK)));
+                    .requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     public static final DeferredHolder<Item, Item> ARMORED_DOOR_ITEM = ITEMS.registerItem("armored_door",
             properties -> new DoubleHighBlockItem(ARMORED_DOOR.value(), properties.useBlockDescriptionPrefix()));
     public static final DeferredHolder<Block, Block> REINFORCED_CONCRETE = simple("reinforced_concrete",
@@ -115,7 +115,7 @@ public final class Defense {
     public static final DeferredHolder<Item, Item> STEEL_PANEL_ITEM = blockItem("steel_panel", STEEL_PANEL);
     public static final DeferredHolder<Block, Block> STEEL_GRATE = simple("steel_grate",
             props("steel_grate").strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
-                    .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
+                    .isViewBlocking((state, level, pos, box) -> false).isSuffocating((state, level, pos) -> false));
     public static final DeferredHolder<Item, Item> STEEL_GRATE_ITEM = blockItem("steel_grate", STEEL_GRATE);
     public static final DeferredHolder<Block, Block> INDUSTRIAL_BRICKS = simple("industrial_bricks",
             props("industrial_bricks").strength(2.5F, 8.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());

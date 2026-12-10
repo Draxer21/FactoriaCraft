@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 /** Data cable: links a storage terminal to chests, barrels and other inventories (any mod's). */
 public final class DataCableBlock extends PipeBlock {
-    public static final MapCodec<DataCableBlock> CODEC = simpleCodec(DataCableBlock::new);
 
     public DataCableBlock(BlockBehaviour.Properties properties) {
         super(6.0F, properties);
@@ -25,10 +24,6 @@ public final class DataCableBlock extends PipeBlock {
         registerDefaultState(state);
     }
 
-    @Override
-    protected MapCodec<DataCableBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

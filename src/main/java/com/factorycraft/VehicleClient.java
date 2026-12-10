@@ -28,7 +28,6 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Client side of the machines: the engine key, the dashboard HUD and the
@@ -41,11 +40,11 @@ public final class VehicleClient {
     public static final KeyMapping.Category CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, "vehicles"));
     public static final KeyMapping ENGINE_KEY = new KeyMapping("key.factorycraft.engine",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_R, CATEGORY);
     public static final KeyMapping TOOL_KEY = new KeyMapping("key.factorycraft.tool",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_G, CATEGORY);
     public static final KeyMapping LIGHTS_KEY = new KeyMapping("key.factorycraft.lights",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
 
     /** Machines are heard up to this far away. */
     private static final double HEARING_RANGE = 40.0;

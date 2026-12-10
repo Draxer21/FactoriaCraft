@@ -37,7 +37,6 @@ import org.jspecify.annotations.Nullable;
  *  - Sneak + right-click with an empty hand: clear the filter.
  */
 public final class SorterBlock extends BaseEntityBlock {
-    public static final MapCodec<SorterBlock> CODEC = simpleCodec(SorterBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
@@ -46,10 +45,6 @@ public final class SorterBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
-    protected MapCodec<SorterBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

@@ -26,8 +26,8 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, EntityRen
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(RocketEntity entity) {
-        return super.getBoundingBoxForCulling(entity).inflate(1.0, 2.0, 1.0);
+    protected AABB getBoundingBoxForCulling(RocketEntity entity, float partialTick) {
+        return super.getBoundingBoxForCulling(entity, partialTick).inflate(1.0, 2.0, 1.0);
     }
 
     @Override
@@ -35,7 +35,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, EntityRen
         poseStack.pushPose();
         poseStack.translate(0.0F, 1.501F, 0.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        collector.submitModel(model, state, poseStack, TEXTURE, 0xF000F0, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(model, state, poseStack, TEXTURE, 0xF000F0, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }

@@ -116,7 +116,7 @@ public final class Materials {
                     .isValidSpawn((state, level, pos, type) -> false)
                     .isRedstoneConductor((state, level, pos) -> false)
                     .isSuffocating((state, level, pos) -> false)
-                    .isViewBlocking((state, level, pos) -> false)));
+                    .isViewBlocking((state, level, pos, box) -> false)));
     public static final DeferredHolder<Item, Item> TEMPERED_GLASS_ITEM = blockItem("tempered_glass", TEMPERED_GLASS);
 
     // ---------------------------------------------------------------- alloy smelter
