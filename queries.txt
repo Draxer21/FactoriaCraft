@@ -1,8 +1,7 @@
-javap net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity [Ff]uel|[Bb]urn
-javap net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt
-javap net.minecraft.world.item.Item$Properties [Ff]uel|component\(
-javap net.minecraft.world.item.ItemStack [Ff]uel|[Bb]urn
-javap net.neoforged.neoforge.common.extensions.IItemStackExtension [Ff]uel|[Bb]urn
-javap net.neoforged.neoforge.common.extensions.IItemExtension [Ff]uel|[Bb]urn
-find [Bb]urn[A-Z]|FuelValue|[Ff]uels$
-javap net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider
+find providers/number/ints/|providers/number/floats/
+javap net.minecraft.world.level.block.entity.FurnaceBlockEntity
+find Registries$|core/registries/Registries
+javap net.minecraft.core.registries.Registries INT_PROVIDER|FLOAT_PROVIDER|CONTEXT
+find data/registries/|ContextIntProviders|CookingFuels|VanillaFuel
+javap net.minecraft.world.level.storage.loot.LootContext$Builder
+javap net.minecraft.world.level.storage.loot.LootParams$Builder
