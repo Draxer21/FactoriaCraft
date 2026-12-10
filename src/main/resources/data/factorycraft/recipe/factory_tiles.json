@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DA",
+    "AD"
+  ],
+  "key": {
+    "D": "minecraft:polished_diorite",
+    "A": "minecraft:polished_andesite"
+  },
+  "result": {
+    "id": "factorycraft:factory_tiles",
+    "count": 4
+  }
+}

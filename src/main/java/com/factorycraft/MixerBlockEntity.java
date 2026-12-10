@@ -17,11 +17,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Concrete mixer. Slots: dye, sand, gravel. 4 sand + 4 gravel + 1 dye make 8
+ * Concrete mixer. Slots: dye, sand, gravel (or crushed granite/diorite). 4 sand + 4 gravel + 1 dye make 8
  * concrete powder of that colour; with water touching the mixer it pours
  * finished concrete blocks instead.
  */
 public final class MixerBlockEntity extends PoweredMachineBlockEntity {
+    /** Gravel or crushed stone. */
+    static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> AGGREGATE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, "aggregate"));
+
     public MixerBlockEntity(BlockPos pos, BlockState state) {
         super(FactoryCraft.MIXER_BLOCK_ENTITY.value(), pos, state, 3);
     }
@@ -36,7 +40,7 @@ public final class MixerBlockEntity extends PoweredMachineBlockEntity {
         return switch (slot) {
             case 0 -> stack.get(DataComponents.DYE) != null;
             case 1 -> stack.is(Items.SAND) || stack.is(Items.RED_SAND);
-            case 2 -> stack.is(Items.GRAVEL);
+            case 2 -> stack.is(AGGREGATE);
             default -> false;
         };
     }

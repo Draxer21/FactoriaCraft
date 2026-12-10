@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ABA",
+    "BAB",
+    "ABA"
+  ],
+  "key": {
+    "A": "#factorycraft:aggregate",
+    "B": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "factorycraft:reinforced_concrete",
+    "count": 8
+  }
+}

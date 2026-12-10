@@ -46,6 +46,13 @@ public final class CrusherRecipes {
         add(Items.GRAVEL, () -> Items.SAND, 1);
         add(Items.SANDSTONE, () -> Items.SAND, 4);
         add(Items.RED_SANDSTONE, () -> Items.RED_SAND, 4);
+        // Granite, diorite and andesite (see Stonework).
+        add(Items.GRANITE, () -> Stonework.CRUSHED_GRANITE.value(), 1);
+        add(Items.POLISHED_GRANITE, () -> Stonework.CRUSHED_GRANITE.value(), 1);
+        add(Items.DIORITE, () -> Stonework.CRUSHED_DIORITE.value(), 1);
+        add(Items.POLISHED_DIORITE, () -> Stonework.CRUSHED_DIORITE.value(), 1);
+        add(Items.ANDESITE, () -> Items.GRAVEL, 1);
+        add(Items.POLISHED_ANDESITE, () -> Items.GRAVEL, 1);
         // Handy extras.
         add(Items.GLOWSTONE, () -> Items.GLOWSTONE_DUST, 4);
         add(Items.BONE, () -> Items.BONE_MEAL, 6);
