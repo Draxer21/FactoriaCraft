@@ -52,6 +52,7 @@ public final class HarvesterEntity extends WorkVehicleEntity {
     }
 
     private void harvestAt(ServerLevel level, BlockPos pos, Player driver, List<Container> sinks) {
+        if (!ZoneProtection.mayChange(level, pos, this)) return;
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
 

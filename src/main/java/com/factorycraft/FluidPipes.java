@@ -28,7 +28,7 @@ public final class FluidPipes {
             BlockPos pos = queue.poll();
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir);
-                if (!seen.add(next)) continue;
+                if (!seen.add(next) || !level.isLoaded(next)) continue; // never load chunks while walking
                 if (level.getBlockState(next).getBlock() instanceof FluidPipeBlock) {
                     pipes++;
                     queue.add(next);

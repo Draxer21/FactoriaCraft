@@ -63,6 +63,7 @@ public final class ForesterEntity extends WorkVehicleEntity {
 
     /** Fells the tree that contains {@code start}, if it's a natural tree. */
     private void fell(ServerLevel level, BlockPos start, Player driver) {
+        if (!ZoneProtection.mayChange(level, start, this)) return;
         Set<BlockPos> logs = new HashSet<>();
         Set<BlockPos> leaves = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();

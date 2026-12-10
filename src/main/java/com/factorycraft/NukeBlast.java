@@ -125,6 +125,12 @@ public final class NukeBlast {
 
     // ---------------------------------------------------------------- ticking
 
+    /** A blast still carving when the world closes must not carry on into the next world. */
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        ACTIVE.clear();
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         if (ACTIVE.isEmpty()) return;

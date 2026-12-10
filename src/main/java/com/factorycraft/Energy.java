@@ -143,7 +143,7 @@ public final class Energy {
             if (!isCable) continue;
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir);
-                if (!seen.add(next)) continue;
+                if (!seen.add(next) || !level.isLoaded(next)) continue; // never load chunks while walking
                 if (level.getBlockState(next).getBlock() instanceof CableBlock) {
                     queue.add(next);
                     cables++;
@@ -169,7 +169,7 @@ public final class Energy {
             BlockPos pos = queue.poll();
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir);
-                if (!seen.add(next)) continue;
+                if (!seen.add(next) || !level.isLoaded(next)) continue; // never load chunks while walking
                 if (level.getBlockState(next).getBlock() instanceof CableBlock) {
                     queue.add(next);
                     cables++;
