@@ -1,18 +1,13 @@
-javap net.minecraft.world.level.block.Block Codec|codec|static .* simple
-javap net.minecraft.world.level.block.state.BlockBehaviour codec|Codec
-find /SubmitNodeCollector|NodeCollector
-find [Ff]uel
-find BonemealSource|Prediction$|/PushReaction|/StatePredicate
-javap net.minecraft.world.item.Item$Properties axe|shovel|pickaxe|tool|sword|hoe|Properties\(
-javap net.minecraft.world.item.Item mineBlock|postHurtEnemy|useOn|isCorrectTool|getDestroySpeed
-javap net.minecraft.world.item.ToolMaterial
-find /item/.*(Axe|Shovel|Tool|Digger)
-javap com.mojang.blaze3d.platform.InputConstants KEY_|Type|getKey
-javap com.mojang.blaze3d.platform.InputConstants$Type
-javap net.minecraft.world.level.material.PushReaction
-javap net.minecraft.world.level.block.state.BlockBehaviour$Properties isViewBlocking|isSuffocating|pushReaction|isRedstoneConductor
-javap net.minecraft.world.entity.Entity hurtMarked|markHurt|needsSync|setDeltaMovement|Velocity|velocity
+javap net.minecraft.world.item.component.CookingFuel
+javap net.minecraft.core.component.DataComponents FUEL
+find datamaps/builtin/NeoForgeDataMaps|FurnaceFuel
+javap net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps FUEL
+javap net.minecraft.world.level.block.state.BlockBehaviour$StateArgumentPredicate
+javap net.minecraft.client.renderer.SubmitNodeCollector
+javap net.minecraft.client.renderer.OrderedSubmitNodeCollector submitModel
 javap net.neoforged.fml.config.ModConfig$Type
-javap net.minecraft.util.Prediction
-javap net.minecraft.world.level.block.BonemealSource
-javap net.minecraft.world.entity.player.Player drop
+find ModConfig
+javap net.minecraft.world.item.ShovelItem
+find /ShovelItem|PathBlock|FlattenablesMap|Flattenable
+javap net.minecraft.world.item.component.Tool
+find component/(Axe|Shovel|Strip|Flatten|Till)

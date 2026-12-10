@@ -25,7 +25,7 @@ jobs:
           cd mod && chmod +x gradlew && (./gradlew compileJava -q > /dev/null 2>&1 || true) && cd ..
           : > jars.txt
           for j in $(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -v sources); do
-            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/world/item/Item.class\|net/neoforged/neoforge/common/NeoForge.class\|org/lwjgl/glfw/GLFW.class\|com/mojang/blaze3d/platform/InputConstants.class"; then echo "$j" >> jars.txt; fi
+            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/world/item/Item.class\|net/neoforged/fml/config/ModConfig.class\|net/neoforged/neoforge/common/NeoForge.class\|org/lwjgl/glfw/GLFW.class\|com/mojang/blaze3d/platform/InputConstants.class"; then echo "$j" >> jars.txt; fi
           done
           sort -u jars.txt -o jars.txt
           for j in $(cat jars.txt); do unzip -Z1 "$j" | grep '\.class$' | grep -v '\$[0-9]' | sed "s|^|$j |"; done > classes.txt
