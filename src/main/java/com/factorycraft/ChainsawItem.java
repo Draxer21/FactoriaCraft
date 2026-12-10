@@ -49,6 +49,7 @@ public final class ChainsawItem extends AxeItem {
         if (industrial) logs.addAll(leaves);
         for (BlockPos log : logs) {
             if (stack.isEmpty() || stack.getMaxDamage() - stack.getDamageValue() <= 1) break;
+            if (!ZoneProtection.mayChange(level, log, player)) continue;
             boolean isLog = level.getBlockState(log).is(BlockTags.LOGS);
             if (level.destroyBlock(log, true, player, 512) && isLog) {
                 stack.hurtAndBreak(1, owner, EquipmentSlot.MAINHAND);

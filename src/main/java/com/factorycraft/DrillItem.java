@@ -185,7 +185,8 @@ public final class DrillItem extends Item {
     /** Breaks one extra block if the drill can mine it and has charge and durability left. */
     private boolean breakExtra(ItemStack stack, Level level, BlockPos pos, Player player) {
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || state.getDestroySpeed(level, pos) < 0 || !stack.isCorrectToolForDrops(state)) return true;
+        if (state.isAir() || state.getDestroySpeed(level, pos) < 0 || !stack.isCorrectToolForDrops(state)
+                || !ZoneProtection.mayChange(level, pos, player)) return true;
         if (stack.isEmpty() || stack.getMaxDamage() - stack.getDamageValue() <= 1) return false;
         if (!use(stack, ENERGY_PER_BLOCK)) return false;
         if (level.destroyBlock(pos, true, player, 512)) stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);

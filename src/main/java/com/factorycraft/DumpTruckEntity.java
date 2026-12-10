@@ -344,6 +344,7 @@ public final class DumpTruckEntity extends AbstractChestBoat implements VehicleH
      * whatever doesn't fit drops on the ground. With no containers it breaks normally.
      */
     public static void harvest(ServerLevel level, BlockPos pos, BlockState state, Entity breaker, List<? extends Container> sinks) {
+        if (!ZoneProtection.mayChange(level, pos, breaker)) return;
         // The machine the breaker drives decides the tool (fortune module) and the ore filter.
         VehicleEngine engine = breaker.getVehicle() == null ? null : VehicleEngine.of(breaker.getVehicle());
         ItemStack tool = engine == null ? ItemStack.EMPTY : engine.tool();

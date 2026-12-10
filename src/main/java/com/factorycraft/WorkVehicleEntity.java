@@ -234,7 +234,8 @@ public abstract class WorkVehicleEntity extends AbstractChestBoat implements Veh
     /** Whether a block can be removed by a machine (not air, fluid, unbreakable, a container or our lights). */
     protected boolean isBreakable(ServerLevel level, BlockPos pos, BlockState state) {
         return !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity()
-                && !state.is(FactoryCraft.VEHICLE_LIGHT.value()) && state.getDestroySpeed(level, pos) >= 0;
+                && !state.is(FactoryCraft.VEHICLE_LIGHT.value()) && state.getDestroySpeed(level, pos) >= 0
+                && ZoneProtection.mayChange(level, pos, this);
     }
 
     /** Takes one item matching {@code test} out of the bay, or returns empty. */

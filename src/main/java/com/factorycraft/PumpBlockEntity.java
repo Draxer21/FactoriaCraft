@@ -106,7 +106,7 @@ public final class PumpBlockEntity extends MachineBlockEntity implements Energy.
             }
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir);
-                if (seen.contains(next) || next.distManhattan(worldPosition) > SEARCH_RADIUS) continue;
+                if (seen.contains(next) || next.distManhattan(worldPosition) > SEARCH_RADIUS || !level.isLoaded(next)) continue;
                 if (typeOf(level.getFluidState(next)) != want) continue;
                 seen.add(next);
                 queue.add(next);
@@ -157,7 +157,7 @@ public final class PumpBlockEntity extends MachineBlockEntity implements Energy.
             BlockPos pos = queue.poll();
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir);
-                if (!seen.add(next)) continue;
+                if (!seen.add(next) || !level.isLoaded(next)) continue;
                 BlockState state = level.getBlockState(next);
                 if (state.getBlock() instanceof FluidPipeBlock) {
                     pipes.add(next);

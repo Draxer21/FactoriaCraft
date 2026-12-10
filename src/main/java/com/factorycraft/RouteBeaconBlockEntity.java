@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /** Keeps a per-dimension list of loaded route beacons so vehicles can find them quickly. */
+@net.neoforged.fml.common.EventBusSubscriber(modid = FactoryCraft.MOD_ID)
 public final class RouteBeaconBlockEntity extends BlockEntity {
     private static final Map<ResourceKey<Level>, Set<BlockPos>> BEACONS = new ConcurrentHashMap<>();
 
@@ -52,5 +53,11 @@ public final class RouteBeaconBlockEntity extends BlockEntity {
             }
         }
         return best;
+    }
+
+    /** Forget the previous world's positions (single player loads several worlds in one session). */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        BEACONS.clear();
     }
 }

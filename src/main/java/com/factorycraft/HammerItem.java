@@ -54,7 +54,8 @@ public final class HammerItem extends Item {
                 if (stack.isEmpty()) return;
                 BlockPos target = pos.relative(across, a).relative(other, b);
                 BlockState extra = level.getBlockState(target);
-                if (extra.isAir() || extra.getDestroySpeed(level, target) < 0 || !stack.isCorrectToolForDrops(extra)) continue;
+                if (extra.isAir() || extra.getDestroySpeed(level, target) < 0 || !stack.isCorrectToolForDrops(extra)
+                        || !ZoneProtection.mayChange(level, target, player)) continue;
                 if (level.destroyBlock(target, true, player, 512)) {
                     stack.hurtAndBreak(1, owner, EquipmentSlot.MAINHAND);
                 }

@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
  * The owner sneak-right-clicks to change the size, and right-clicks with a blank
  * access card to bind it to this zone.
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = FactoryCraft.MOD_ID)
 public final class ZoneControllerBlockEntity extends MachineBlockEntity implements Owned {
     private static final int[] RADII = {8, 16, 32};
     /** Active zones per dimension: centre -> zone, refreshed every tick by the loaded controllers. */
@@ -94,7 +95,7 @@ public final class ZoneControllerBlockEntity extends MachineBlockEntity implemen
         long now = level.getGameTime();
         for (Iterator<Map.Entry<BlockPos, Zone>> it = zones.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Zone> e = it.next();
-            if (now - e.getValue().seen() > 40) {
+            if (now - e.getValue().seen() > 40 || now < e.getValue().seen()) { // stale, or from another world
                 it.remove();
                 continue;
             }
@@ -126,5 +127,11 @@ public final class ZoneControllerBlockEntity extends MachineBlockEntity implemen
         super.saveAdditional(output);
         if (owner != null) output.store("Owner", UUIDUtil.CODEC, owner);
         output.putInt("Radius", radius);
+    }
+
+    /** Forget the previous world's positions (single player loads several worlds in one session). */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        ZONES.clear();
     }
 }
