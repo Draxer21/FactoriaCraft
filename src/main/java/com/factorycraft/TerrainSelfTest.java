@@ -883,6 +883,8 @@ public final class TerrainSelfTest {
                     + "/s" + diamondLike.speed() + "/a" + diamondLike.attack() + "/e" + diamondLike.enchantability());
             ToolForge.Stats lapis = ToolForge.fromModPickaxe(Items.LAPIS_LAZULI);
             out.append(" lapisFromOre=").append(lapis == null ? "null" : lapis.durability() + "/t" + lapis.tier());
+            out.append(" cobble=").append(ToolForge.statsFor(new ItemStack(Items.COBBLESTONE)) == null ? "rejected" : "accepted");
+            out.append(" lapisStats=").append(ToolForge.statsFor(new ItemStack(Items.LAPIS_LAZULI)) == null ? "null" : ToolForge.statsFor(new ItemStack(Items.LAPIS_LAZULI)).durability());
             out.append(" stick=").append(ToolForge.fromModPickaxe(Items.STICK) == null ? "null" : "stats");
             int[] ruby = new int[16];
             for (int i = 0; i < 16; i++) ruby[i] = i < 12 ? 0xFFC0103A : 0x00000000;

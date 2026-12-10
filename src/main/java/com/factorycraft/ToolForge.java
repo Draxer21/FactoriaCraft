@@ -140,8 +140,12 @@ public final class ToolForge {
         String id = BuiltInRegistries.ITEM.getKey(item).toString();
         Stats known = KNOWN.get(id);
         if (known != null) return known;
-        Stats borrowed = fromModPickaxe(item);
-        return borrowed;
+        Identifier key = BuiltInRegistries.ITEM.getKey(item);
+        if (!key.getNamespace().equals("minecraft")) return fromModPickaxe(item);
+        // Vanilla: only ingots and gems (not planks or cobblestone, which repair wooden and stone tools).
+        ItemStack stack = new ItemStack(item);
+        if (!stack.is(tag("ingots")) && !stack.is(tag("gems"))) return null;
+        return BY_TIER[Math.max(0, oreTier(materialName(item, key), "minecraft", item))];
     }
 
     private static TagKey<Item> tag(String path) {
