@@ -1,0 +1,12 @@
+find /AxeItem|/ShovelItem|/PickaxeItem|/HoeItem|/SwordItem|/DiggerItem
+find GLFW|InputConstants|KeyEvent|/input/Key
+find FuelValues|fuel/Fuel|FuelMap
+javap net.minecraft.world.level.block.Block codec|simpleCodec|Codec
+javap net.minecraft.world.level.block.BaseEntityBlock codec|Codec
+javap net.minecraft.world.entity.player.Player drop
+javap net.minecraft.world.level.block.BonemealableBlock
+javap net.minecraft.world.level.Level fuel|Fuel
+javap net.minecraft.server.MinecraftServer fuel|Fuel
+javap com.mojang.blaze3d.vertex.PoseStack mulPose|rotate
+javap net.minecraft.client.renderer.SubmitNodeCollector submitModel
+javap net.minecraft.client.renderer.entity.EntityRenderer getBoundingBoxForCulling|affectedByCulling|shouldRender
