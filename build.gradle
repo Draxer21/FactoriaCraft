@@ -93,3 +93,6 @@ tasks.register('checkLanguageKeys') {
 tasks.named('check') {
     dependsOn(tasks.named('checkLanguageKeys'))
 }
+
+// Show every compile error at once (porting).
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.addAll(['-Xmaxerrs', '2000']) }
