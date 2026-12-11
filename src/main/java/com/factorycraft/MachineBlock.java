@@ -76,6 +76,12 @@ public abstract class MachineBlock extends BaseEntityBlock {
             if (!level.isClientSide()) player.sendOverlayMessage(vending.buy(player, hand));
             return InteractionResult.SUCCESS;
         }
+        // Turret: load flint shot.
+        if (level.getBlockEntity(pos) instanceof TurretBlockEntity turret && stack.is(Flintwork.FLINT_SHOT.value())) {
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            if (turret.insertFromHand(stack)) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.factorycraft.turret.ammo", turret.ammo()));
+            return InteractionResult.SUCCESS_SERVER;
+        }
         // Contract board: deliver goods.
         if (level.getBlockEntity(pos) instanceof ContractBoardBlockEntity board && !stack.isEmpty()) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
@@ -245,6 +251,10 @@ public abstract class MachineBlock extends BaseEntityBlock {
         }
         if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof LaunchPadBlockEntity launchPad) {
             if (!level.isClientSide()) player.sendOverlayMessage(launchPad.start(level));
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof TurretBlockEntity turret) {
+            if (!level.isClientSide()) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.factorycraft.turret.ammo", turret.ammo()));
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof StatsTerminalBlockEntity) {

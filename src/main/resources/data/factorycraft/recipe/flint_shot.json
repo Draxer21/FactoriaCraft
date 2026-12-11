@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:flint",
+    "minecraft:flint",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "factorycraft:flint_shot",
+    "count": 32
+  }
+}
