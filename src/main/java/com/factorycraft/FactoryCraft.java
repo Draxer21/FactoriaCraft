@@ -795,6 +795,7 @@ public final class FactoryCraft {
         OilFields.init();
         Processing.init();
         Stonework.init();
+        Flintwork.init();
         Fuels.register(modEventBus);
         Endgame.init();
         ResearchBlocks.init();

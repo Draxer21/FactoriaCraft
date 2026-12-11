@@ -53,6 +53,8 @@ public final class CrusherRecipes {
         add(Items.POLISHED_DIORITE, () -> Stonework.CRUSHED_DIORITE.value(), 1);
         add(Items.ANDESITE, () -> Items.GRAVEL, 1);
         add(Items.POLISHED_ANDESITE, () -> Items.GRAVEL, 1);
+        // Flint (see Flintwork).
+        add(Items.FLINT, () -> Flintwork.SILICA_DUST.value(), 2);
         // Handy extras.
         add(Items.GLOWSTONE, () -> Items.GLOWSTONE_DUST, 4);
         add(Items.BONE, () -> Items.BONE_MEAL, 6);

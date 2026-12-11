@@ -27,13 +27,16 @@ import org.jspecify.annotations.Nullable;
 /**
  * Defense turret: shoots hostile mobs within 20 blocks that it can see, twice a
  * second, 7 damage a shot (150 power). Never aims at players or pets. Kills count
- * as the owner's, so mobs drop experience.
+ * as the owner's, so mobs drop experience. Loaded with flint shot (right-click
+ * or a hopper) it fires that first: 5 damage for only 25 power a shot.
  */
 public final class TurretBlockEntity extends MachineBlockEntity implements Energy.Consumer, Owned {
     public static final double RANGE = 20.0;
     private static final int INTERVAL = 10;
     static final float DAMAGE = 7.0F;
     static final int ENERGY_PER_SHOT = 150;
+    static final float SHOT_DAMAGE = 5.0F;
+    static final int ENERGY_PER_FLINT_SHOT = 25;
 
     private final Energy.Link link = new Energy.Link(this);
     private @Nullable UUID owner;
@@ -42,12 +45,20 @@ public final class TurretBlockEntity extends MachineBlockEntity implements Energ
     int shots;
 
     public TurretBlockEntity(BlockPos pos, BlockState state) {
-        super(Defense.TURRET_BLOCK_ENTITY.value(), pos, state, 0);
+        super(Defense.TURRET_BLOCK_ENTITY.value(), pos, state, 1);
     }
 
-    @Override protected boolean isInputSlot(int slot) { return false; }
+    @Override protected boolean isInputSlot(int slot) { return slot == 0; }
     @Override protected boolean isOutputSlot(int slot) { return false; }
-    @Override protected boolean accepts(int slot, ItemStack stack) { return false; }
+    @Override protected boolean accepts(int slot, ItemStack stack) { return slot == 0 && stack.is(Flintwork.FLINT_SHOT.value()); }
+
+    public int ammo() { return items.get(0).getCount(); }
+
+    @Override
+    public void jadeInfo(java.util.List<net.minecraft.network.chat.Component> lines) {
+        super.jadeInfo(lines);
+        lines.add(net.minecraft.network.chat.Component.translatable("message.factorycraft.turret.ammo", ammo()));
+    }
     @Override public Energy.Link energyLink() { return link; }
     @Override public void setOwner(UUID owner) { this.owner = owner; setChanged(); }
     @Override public @Nullable UUID owner() { return owner; }
@@ -79,19 +90,25 @@ public final class TurretBlockEntity extends MachineBlockEntity implements Energ
             idle += INTERVAL;
             return idle < 60;
         }
-        if (link.draw(level, ENERGY_PER_SHOT) < ENERGY_PER_SHOT) return false;
+        boolean flint = ammo() > 0;
+        int energy = flint ? ENERGY_PER_FLINT_SHOT : ENERGY_PER_SHOT;
+        if (link.draw(level, energy) < energy) return false;
+        if (flint) {
+            items.get(0).shrink(1);
+            setChanged();
+        }
         idle = 0;
         Vec3 from = muzzle();
         Vec3 to = target.getBoundingBox().getCenter();
         Player player = owner == null ? null : server.getPlayerByUUID(owner);
         DamageSource source = player != null ? server.damageSources().playerAttack(player) : server.damageSources().generic();
-        target.hurtServer(server, source, DAMAGE);
+        target.hurtServer(server, source, flint ? SHOT_DAMAGE : DAMAGE);
         shots++;
         Vec3 step = to.subtract(from);
         int points = (int) Math.max(2, step.length() * 2);
         for (int i = 1; i <= points; i++) {
             Vec3 p = from.add(step.scale(i / (double) points));
-            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            server.sendParticles(flint ? ParticleTypes.SMOKE : ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
         }
         server.sendParticles(ParticleTypes.CRIT, to.x, to.y, to.z, 6, 0.2, 0.2, 0.2, 0.1);
         server.playSound(null, worldPosition, FactoryCraft.TURRET_SHOT.value(), SoundSource.BLOCKS, 0.9F, 0.9F + server.getRandom().nextFloat() * 0.2F);

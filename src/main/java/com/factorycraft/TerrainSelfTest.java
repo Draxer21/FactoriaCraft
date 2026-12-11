@@ -258,6 +258,13 @@ public final class TerrainSelfTest {
         level.setBlockAndUpdate(row, Defense.TURRET.value().defaultBlockState());
         level.setBlockAndUpdate(row.west(), FactoryCraft.GENERATOR.value().defaultBlockState());
         if (level.getBlockEntity(row.west()) instanceof Energy.Source generator) generator.setStored(100_000);
+        // A second turret loaded with flint shot.
+        BlockPos flint = row.offset(0, 0, 40);
+        box(level, flint.offset(-2, -1, -3), flint.offset(10, -1, 3), stone);
+        level.setBlockAndUpdate(flint, Defense.TURRET.value().defaultBlockState());
+        level.setBlockAndUpdate(flint.west(), FactoryCraft.GENERATOR.value().defaultBlockState());
+        if (level.getBlockEntity(flint.west()) instanceof Energy.Source generator) generator.setStored(100_000);
+        if (level.getBlockEntity(flint) instanceof TurretBlockEntity turret) turret.setItem(0, new ItemStack(Flintwork.FLINT_SHOT.value(), 64));
         // Alarm with a caged husk next to it.
         BlockPos alarm = row.offset(60, 0, 0);
         box(level, alarm.offset(-1, -1, -1), alarm.offset(5, -1, 1), stone);
@@ -301,6 +308,58 @@ public final class TerrainSelfTest {
         BlockPos row = defenseRow();
         turretTarget = husk(level, row.getX() + 7.5, row.getY(), row.getZ() + 0.5);
         husk(level, row.getX() + 64.5, row.getY(), row.getZ() + 0.5);
+        flintTarget = husk(level, row.getX() + 7.5, row.getY(), row.getZ() + 40.5);
+    }
+
+    private static net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity flintTarget;
+
+    /** Flint: crusher to silica, silica recipes, sharpening in the forge, turret ammunition. */
+    private static void logFlint(ServerLevel level) {
+        StringBuilder out = new StringBuilder();
+        try {
+            ItemStack crushed = CrusherRecipes.resultFor(new ItemStack(Items.FLINT));
+            out.append("crusher=").append(crushed);
+            long alloys = AlloySmelterBlockEntity.RECIPES.stream().filter(r -> r.a().test(new ItemStack(Flintwork.SILICA_DUST.value()))
+                    || r.b().test(new ItemStack(Flintwork.SILICA_DUST.value()))).count();
+            out.append(" silicaAlloys=").append(alloys);
+            var input = new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Flintwork.SILICA_DUST.value()));
+            out.append(" glass=").append(level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, level)
+                    .map(r -> r.value().assemble(input).getItem() == Items.GLASS).orElse(false));
+            int recipes = 0;
+            for (String id : new String[] {"flint_abrasive", "flint_shot", "silica_dust_to_glass", "silica_dust_to_glass_blasting"}) {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(FactoryCraft.MOD_ID, id));
+                if (level.getServer().getRecipeManager().byKey(key).isPresent()) recipes++;
+            }
+            out.append(" recipes=").append(recipes).append("/4");
+            // Sharpening: an enchanted iron pickaxe worn down to 50 uses left.
+            var forge = new ToolForgeBlockEntity(BlockPos.ZERO, FactoryCraft.TOOL_FORGE.value().defaultBlockState());
+            ItemStack pick = new ItemStack(Items.IRON_PICKAXE);
+            pick.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+            pick.setDamageValue(pick.getMaxDamage() - 50);
+            forge.setItem(0, pick);
+            forge.setItem(2, new ItemStack(Flintwork.FLINT_ABRASIVE.value(), 2));
+            var op = forge.find(level);
+            ItemStack sharp = op == null ? ItemStack.EMPTY : op.maxOutputs().get(0);
+            out.append(" sharpen=").append(pick.getMaxDamage() - pick.getDamageValue()).append("->")
+                    .append(sharp.isEmpty() ? -1 : sharp.getMaxDamage() - sharp.getDamageValue())
+                    .append('/').append(pick.getMaxDamage())
+                    .append(" keepsEnchant=").append(!sharp.isEmpty() && sharp.isEnchanted())
+                    .append(" consumes=").append(op == null ? "-" : java.util.Arrays.toString(op.consume()));
+            pick.setDamageValue(0);
+            out.append(" newToolRejected=").append(!forge.canPlaceItem(0, pick));
+            // The loaded turret.
+            BlockPos flint = defenseRow().offset(0, 0, 40);
+            if (level.getBlockEntity(flint) instanceof TurretBlockEntity turret) {
+                out.append(" turretShots=").append(turret.shots).append(" ammoLeft=").append(turret.ammo())
+                        .append(" acceptsStone=").append(turret.canPlaceItem(0, new ItemStack(Items.STONE)));
+            }
+            out.append(" targetDead=").append(flintTarget == null ? "null" : String.valueOf(!flintTarget.isAlive()));
+        } catch (RuntimeException e) {
+            out.append(" error=").append(e);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("FLINTTEST {}", out);
     }
 
     private static void logDefense(ServerLevel level) {
@@ -1144,6 +1203,7 @@ public final class TerrainSelfTest {
             logFarm(level);
             logLogistics(level);
             logDefense(level);
+            logFlint(level);
             logEnvironment(level);
             logEndgame(level);
             logResearch(level);

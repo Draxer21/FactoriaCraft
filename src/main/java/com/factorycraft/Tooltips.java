@@ -38,6 +38,9 @@ public final class Tooltips {
         info("crushed_granite", "crushed_granite", () -> new Object[0]);
         info("crushed_diorite", "crushed_diorite", () -> new Object[0]);
         info("porcelain_insulator", "porcelain_insulator", () -> new Object[0]);
+        info("silica_dust", "silica_dust", () -> new Object[0]);
+        info("flint_abrasive", "flint_abrasive", () -> new Object[] {Math.round(Flintwork.SHARPEN * 100)});
+        info("flint_shot", "flint_shot", () -> new Object[] {(int) TurretBlockEntity.SHOT_DAMAGE, TurretBlockEntity.ENERGY_PER_FLINT_SHOT});
         info("electric_furnace", "electric_furnace", () -> new Object[] {ElectricFurnaceBlockEntity.BATCH * 20 / ElectricFurnaceBlockEntity.TIME, ElectricFurnaceBlockEntity.ENERGY});
         info("generator", "generator", () -> new Object[] {GeneratorBlockEntity.OUTPUT, n(GeneratorBlockEntity.CAPACITY)});
         info("solar_generator", "solar_generator", () -> new Object[] {SolarGeneratorBlockEntity.OUTPUT, n(SolarGeneratorBlockEntity.CAPACITY), (int) SolarGeneratorBlockEntity.VEHICLE_RANGE});
