@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * Tool forge: a mould in the first slot (not used up) picks the tool, the second
  * slot takes the material (any metal or gem, from any mod) and the third a part:
  * a circuit board for the electric tools (drill, multitool), an iron gear for the rest.
+ * A worn tool in the first slot and flint abrasive in the third sharpens it instead.
  */
 public final class ToolForgeBlockEntity extends PoweredMachineBlockEntity {
     private static final TagKey<net.minecraft.world.item.Item> GEARS = TagKey.create(net.minecraft.core.registries.Registries.ITEM,
@@ -38,15 +39,19 @@ public final class ToolForgeBlockEntity extends PoweredMachineBlockEntity {
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
         return switch (slot) {
-            case 0 -> stack.getItem() instanceof MouldItem;
+            case 0 -> stack.getItem() instanceof MouldItem || Flintwork.sharpenable(stack);
             case 1 -> ToolForge.statsFor(stack) != null;
-            case 2 -> stack.is(Materials.CIRCUIT.value()) || stack.is(GEARS);
+            case 2 -> stack.is(Materials.CIRCUIT.value()) || stack.is(GEARS) || stack.is(Flintwork.FLINT_ABRASIVE.value());
             default -> false;
         };
     }
 
     @Override
     protected @Nullable Operation find(Level level) {
+        // Sharpening: a worn tool in the mould slot and flint abrasive in the part slot.
+        if (Flintwork.sharpenable(items.get(0)) && items.get(2).is(Flintwork.FLINT_ABRASIVE.value())) {
+            return new Operation(new int[] {1, 0, 1}, List.of(Flintwork.sharpened(items.get(0))));
+        }
         ToolForge.Kind kind = kindOf(items.get(0));
         ItemStack material = items.get(1);
         if (kind == null || material.getCount() < kind.materials || !isPart(kind, items.get(2))) return null;

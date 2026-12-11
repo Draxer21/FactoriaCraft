@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:flint",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "factorycraft:flint_abrasive",
+    "count": 2
+  }
+}

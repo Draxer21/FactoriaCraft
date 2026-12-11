@@ -143,6 +143,9 @@ final class FactoryCreativeTab {
                     output.accept(Stonework.PORCELAIN_INSULATOR.value());
                     output.accept(Stonework.TERRAZZO_ITEM.value());
                     output.accept(Stonework.FACTORY_TILES_ITEM.value());
+                    output.accept(Flintwork.SILICA_DUST.value());
+                    output.accept(Flintwork.FLINT_ABRASIVE.value());
+                    output.accept(Flintwork.FLINT_SHOT.value());
                 })
                 .build());
     }
