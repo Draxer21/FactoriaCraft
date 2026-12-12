@@ -362,8 +362,105 @@ public final class ToolForge {
         CustomData.update(DataComponents.CUSTOM_DATA, tool, tag -> {
             tag.putString("Material", materialId);
             if (!stats.trait().isEmpty()) tag.putString("Trait", stats.trait());
+            tag.putInt("Durability", stats.durability());
+            tag.putFloat("Attack", stats.attack());
+            tag.putInt("SeenMax", stats.durability());
         });
         return tool;
+    }
+
+    // ---------------------------------------------------------------- keeping forged stats
+
+    private static final Identifier BASE_ATTACK_DAMAGE = Identifier.withDefaultNamespace("base_attack_damage");
+    private static final Identifier BASE_ATTACK_SPEED = Identifier.withDefaultNamespace("base_attack_speed");
+
+    static @Nullable Kind kindOf(Item item) {
+        for (Kind kind : Kind.values()) {
+            if (itemFor(kind) == item) return kind;
+        }
+        return null;
+    }
+
+    /**
+     * Mods that rebuild an item's stats from its defaults (Bonded does it every time a tool levels up or its bond
+     * grows) turn a forged tool back into the plain iron-like item it is registered as: 250 durability and iron
+     * damage. This puts the forged durability and damage back, keeping whatever those mods added on top (extra
+     * durability over the item's default, their own attribute modifiers). Returns true if anything changed.
+     */
+    public static boolean restoreForgedStats(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        Kind kind = kindOf(stack.getItem());
+        if (kind == null) return false;
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return false;
+        var tag = data.copyTag();
+        String materialId = tag.getStringOr("Material", "");
+        if (materialId.isEmpty()) return false;
+        int durability = tag.getIntOr("Durability", -1);
+        float attack = tag.getFloatOr("Attack", Float.NaN);
+        if (durability <= 0 || Float.isNaN(attack)) {
+            // Tools forged before these were saved: work the stats out again from the material.
+            Identifier id = Identifier.tryParse(materialId);
+            Item material = id == null ? net.minecraft.world.item.Items.AIR : BuiltInRegistries.ITEM.getValue(id);
+            if (material == net.minecraft.world.item.Items.AIR) return false;
+            Stats stats = statsFor(new ItemStack(material));
+            if (stats == null) return false;
+            durability = stats.durability();
+            attack = stats.attack();
+        }
+        float damage = kind.damage + attack;
+        int defaultMax = stack.getItem().components().getOrDefault(DataComponents.MAX_DAMAGE, 0);
+        int current = stack.getMaxDamage();
+        int seen = tag.getIntOr("SeenMax", -1);
+
+        ItemAttributeModifiers modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        boolean attackReset = true;
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            if (entry.modifier().id().equals(BASE_ATTACK_DAMAGE) && Math.abs(entry.modifier().amount() - damage) < 1.0E-4) attackReset = false;
+        }
+        boolean maxReset = seen >= 0 ? current != seen : attackReset || current == defaultMax;
+        if (maxReset && current > 0) {
+            int max = Math.max(1, durability + Math.max(0, current - defaultMax));
+            stack.set(DataComponents.MAX_DAMAGE, max);
+            stack.set(DataComponents.DAMAGE, Math.min(stack.getDamageValue(), max - 1));
+        }
+        if (attackReset) {
+            ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+            for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+                Identifier id = entry.modifier().id();
+                if (id.equals(BASE_ATTACK_DAMAGE) || id.equals(BASE_ATTACK_SPEED)) continue;
+                builder.add(entry.attribute(), entry.modifier(), entry.slot(), entry.display());
+            }
+            builder.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE, damage, AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND);
+            builder.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED, kind.attackSpeed, AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND);
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+        }
+        boolean changed = maxReset || attackReset;
+        if (changed || seen < 0 || !tag.contains("Durability")) {
+            int finalDurability = durability;
+            float finalAttack = attack;
+            int seenMax = stack.getMaxDamage();
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> {
+                t.putInt("Durability", finalDurability);
+                t.putFloat("Attack", finalAttack);
+                t.putInt("SeenMax", seenMax);
+            });
+        }
+        return changed;
+    }
+
+    /** Checks the player's forged tools once a second (cheap: only forged items with a material are looked at). */
+    @SubscribeEvent
+    public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        var player = event.getEntity();
+        if (player.level().isClientSide() || player.tickCount % 20 != 7) return;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && kindOf(stack.getItem()) != null) restoreForgedStats(stack);
+        }
     }
 
     /** "cobalt" rather than "Cobalt Ingot": a material name key, falling back to the item's own name. */

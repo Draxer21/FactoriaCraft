@@ -1188,6 +1188,23 @@ public final class TerrainSelfTest {
                     multitool.getDestroySpeed(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState()),
                     ToolForge.trait(multitool), ToolForge.statsFor(new ItemStack(Items.STICK)),
                     smelt.map(r -> r.value().assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.RAW_IRON))).toString()).orElse("none"));
+            // A mod like Bonded rebuilding the drill from its defaults (iron durability plus 40 of its own, iron damage).
+            ItemStack reset = drill.copy();
+            int defaultMax = reset.getItem().components().getOrDefault(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 0);
+            reset.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, defaultMax + 40);
+            reset.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+                    reset.getItem().components().getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+                            net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY));
+            boolean restored = ToolForge.restoreForgedStats(reset);
+            boolean again = ToolForge.restoreForgedStats(reset);
+            double resetDamage = 0;
+            for (var entry : reset.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+                    net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
+                if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()) resetDamage += entry.modifier().amount();
+            }
+            com.mojang.logging.LogUtils.getLogger().info("FORGEKEEPTEST restored={} secondPassChanged={} max={} (expect {}) damage={} (expect {})",
+                    restored, again, reset.getMaxDamage(), ToolForge.statsFor(cobalt).durability() + 40, resetDamage,
+                    ToolForge.Kind.DRILL.damage + ToolForge.statsFor(cobalt).attack());
             logFarm(level);
             logLogistics(level);
             logDefense(level);
