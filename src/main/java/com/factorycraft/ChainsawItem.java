@@ -24,6 +24,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * durability, and it stops before the chainsaw would break.
  */
 public final class ChainsawItem extends AxeItem {
+    /** Forged tools keep their stats on the stack; see {@link ToolForge#forgedDefault}. */
+    @Override
+    public net.minecraft.world.item.ItemStack getDefaultInstance() {
+        return ToolForge.forgedDefault(this, super.getDefaultInstance());
+    }
+
     private static final int MAX_LOGS = 256;
     private final boolean industrial;
 

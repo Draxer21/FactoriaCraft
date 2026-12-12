@@ -1202,9 +1202,12 @@ public final class TerrainSelfTest {
                     net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
                 if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()) resetDamage += entry.modifier().amount();
             }
-            com.mojang.logging.LogUtils.getLogger().info("FORGEKEEPTEST restored={} secondPassChanged={} max={} (expect {}) damage={} (expect {})",
+            com.mojang.logging.LogUtils.getLogger().info("FORGEKEEPTEST restored={} secondPassChanged={} max={} (expect {}) damage={} (expect {}) defaultHasMax={} defaultHasDamage={} ironHammerDefaultMax={}",
                     restored, again, reset.getMaxDamage(), ToolForge.statsFor(cobalt).durability() + 40, resetDamage,
-                    ToolForge.Kind.DRILL.damage + ToolForge.statsFor(cobalt).attack());
+                    ToolForge.Kind.DRILL.damage + ToolForge.statsFor(cobalt).attack(),
+                    drill.getItem().getDefaultInstance().has(net.minecraft.core.component.DataComponents.MAX_DAMAGE),
+                    drill.getItem().getDefaultInstance().has(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS),
+                    FactoryCraft.IRON_HAMMER.value().getDefaultInstance().getMaxDamage());
             logFarm(level);
             logLogistics(level);
             logDefense(level);

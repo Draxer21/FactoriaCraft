@@ -11,6 +11,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class HammerItem extends Item {
+    /** Forged tools keep their stats on the stack; see {@link ToolForge#forgedDefault}. */
+    @Override
+    public net.minecraft.world.item.ItemStack getDefaultInstance() {
+        return ToolForge.forgedDefault(this, super.getDefaultInstance());
+    }
+
     public HammerItem(Properties properties) {
         super(properties);
     }

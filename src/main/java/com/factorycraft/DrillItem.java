@@ -40,6 +40,12 @@ import net.neoforged.neoforge.common.Tags;
  * Charge it by right-clicking a diesel generator with it.
  */
 public final class DrillItem extends Item {
+    /** Forged tools keep their stats on the stack; see {@link ToolForge#forgedDefault}. */
+    @Override
+    public net.minecraft.world.item.ItemStack getDefaultInstance() {
+        return ToolForge.forgedDefault(this, super.getDefaultInstance());
+    }
+
     public static final int CAPACITY = 40_000;
     /** 0 normal, 1 prototype (Mechanic), 2 giant excavation drill. */
     private final int tier;

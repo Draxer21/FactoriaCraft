@@ -14,6 +14,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * block. Right-click still makes paths like a normal shovel.
  */
 public final class ExcavatingShovelItem extends ShovelItem {
+    /** Forged tools keep their stats on the stack; see {@link ToolForge#forgedDefault}. */
+    @Override
+    public net.minecraft.world.item.ItemStack getDefaultInstance() {
+        return ToolForge.forgedDefault(this, super.getDefaultInstance());
+    }
+
     public ExcavatingShovelItem(ToolMaterial material, float damage, float speed, Properties properties) {
         super(material, damage, speed, properties);
     }

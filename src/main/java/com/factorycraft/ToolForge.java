@@ -364,7 +364,6 @@ public final class ToolForge {
             if (!stats.trait().isEmpty()) tag.putString("Trait", stats.trait());
             tag.putInt("Durability", stats.durability());
             tag.putFloat("Attack", stats.attack());
-            tag.putInt("SeenMax", stats.durability());
         });
         return tool;
     }
@@ -382,10 +381,37 @@ public final class ToolForge {
     }
 
     /**
-     * Mods that rebuild an item's stats from its defaults (Bonded does it every time a tool levels up or its bond
-     * grows) turn a forged tool back into the plain iron-like item it is registered as: 250 durability and iron
-     * damage. This puts the forged durability and damage back, keeping whatever those mods added on top (extra
-     * durability over the item's default, their own attribute modifiers). Returns true if anything changed.
+     * What gear-levelling mods treat as a forged tool's "defaults". Bonded rebuilds a tool's durability and damage
+     * from {@code getDefaultInstance()} every time it gains experience; a forged tool's real stats live on the stack,
+     * so the default instance leaves out durability and damage and those mods keep the stack's own values (adding
+     * their bonuses on top) instead of turning every forged tool back into the iron-like item it is registered as.
+     */
+    public static ItemStack forgedDefault(Item item, ItemStack stack) {
+        if (kindOf(item) == null) return stack;
+        stack.remove(DataComponents.MAX_DAMAGE);
+        stack.remove(DataComponents.ATTRIBUTE_MODIFIERS);
+        return stack;
+    }
+
+    private static final Identifier BONDED_MAX_DAMAGE = Identifier.fromNamespaceAndPath("bonded", "max_damage_modifiers");
+
+    /** Bonded's stored base durability for this stack, or -1 if it has none. */
+    private static int bondedBase(ItemStack stack) {
+        var type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(BONDED_MAX_DAMAGE);
+        if (type == null) return -1;
+        Object component = stack.get(type);
+        if (component == null) return -1;
+        try {
+            return ((Number) component.getClass().getMethod("baseMaxDamage").invoke(component)).intValue();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * Repairs forged tools that a mod already reset to the registered item's defaults (Bonded did this before
+     * {@link #forgedDefault}): 250 durability and iron damage. Puts the forged durability and damage back, keeping
+     * the extra durability the mod added. Returns true if anything changed.
      */
     public static boolean restoreForgedStats(ItemStack stack) {
         if (stack.isEmpty()) return false;
@@ -411,16 +437,20 @@ public final class ToolForge {
         float damage = kind.damage + attack;
         int defaultMax = stack.getItem().components().getOrDefault(DataComponents.MAX_DAMAGE, 0);
         int current = stack.getMaxDamage();
-        int seen = tag.getIntOr("SeenMax", -1);
 
         ItemAttributeModifiers modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         boolean attackReset = true;
         for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
             if (entry.modifier().id().equals(BASE_ATTACK_DAMAGE) && Math.abs(entry.modifier().amount() - damage) < 1.0E-4) attackReset = false;
         }
-        boolean maxReset = seen >= 0 ? current != seen : attackReset || current == defaultMax;
-        if (maxReset && current > 0) {
+        int bondedBase = bondedBase(stack);
+        boolean maxReset = durability != defaultMax && current > 0
+                && (attackReset || bondedBase == defaultMax || (bondedBase < 0 && current == defaultMax));
+        if (maxReset) {
             int max = Math.max(1, durability + Math.max(0, current - defaultMax));
+            // Drop Bonded's record of the old base; it rebuilds its bonus on top of the stack's durability next time.
+            var type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(BONDED_MAX_DAMAGE);
+            if (type != null) stack.remove(type);
             stack.set(DataComponents.MAX_DAMAGE, max);
             stack.set(DataComponents.DAMAGE, Math.min(stack.getDamageValue(), max - 1));
         }
@@ -437,18 +467,15 @@ public final class ToolForge {
                     EquipmentSlotGroup.MAINHAND);
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
         }
-        boolean changed = maxReset || attackReset;
-        if (changed || seen < 0 || !tag.contains("Durability")) {
+        if (!tag.contains("Durability")) {
             int finalDurability = durability;
             float finalAttack = attack;
-            int seenMax = stack.getMaxDamage();
             CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> {
                 t.putInt("Durability", finalDurability);
                 t.putFloat("Attack", finalAttack);
-                t.putInt("SeenMax", seenMax);
             });
         }
-        return changed;
+        return maxReset || attackReset;
     }
 
     /** Checks the player's forged tools once a second (cheap: only forged items with a material are looked at). */
